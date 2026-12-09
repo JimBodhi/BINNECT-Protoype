@@ -1,0 +1,1464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Binnect — Campus Super-App Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F4F2ED; --card:#FFFFFF; --ink:#211D2E; --soft:#6A6479; --faint:#948EA6;
+    --line:#E6E1D7; --rule:#D6D0C4; --chip:#EFEBE3;
+    --v:#6C4DF6; --v-soft:#EFEBFF;
+    --a:#E6890B; --c:#F0574F; --t:#0FA592; --r:#DB4E93;
+    --serif:"Fraunces",Georgia,serif; --sans:"Space Grotesk",system-ui,sans-serif;
+    --shadow:0 1px 2px rgba(33,29,46,.04),0 8px 24px rgba(33,29,46,.06);
+    --bg-gradient: radial-gradient(at 0% 0%, rgba(108, 77, 246, 0.14) 0px, transparent 45%),
+                   radial-gradient(at 100% 0%, rgba(219, 78, 147, 0.12) 0px, transparent 45%),
+                   radial-gradient(at 100% 100%, rgba(15, 165, 146, 0.10) 0px, transparent 50%),
+                   radial-gradient(at 0% 100%, rgba(230, 137, 11, 0.12) 0px, transparent 50%),
+                   linear-gradient(135deg, #FBF9F5 0%, #F1EEF9 50%, #F5F1E8 100%);
+  }
+  :root:not([data-theme="light"]){ @media (prefers-color-scheme: dark){
+    --paper:#131120; --card:#1B172B; --ink:#EEEAF7; --soft:#A79FC0; --faint:#7E7796;
+    --line:#2C2839; --rule:#39344A; --chip:#262234; --v-soft:#241d43;
+    --bg-gradient: radial-gradient(at 0% 0%, rgba(108, 77, 246, 0.22) 0px, transparent 50%),
+                   radial-gradient(at 100% 15%, rgba(219, 78, 147, 0.16) 0px, transparent 50%),
+                   radial-gradient(at 100% 100%, rgba(15, 165, 146, 0.15) 0px, transparent 50%),
+                   radial-gradient(at 0% 100%, rgba(230, 137, 11, 0.12) 0px, transparent 50%),
+                   linear-gradient(135deg, #110F1C 0%, #1A162B 50%, #0E131F 100%);
+  }}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    background: var(--bg-gradient);
+    background-attachment: fixed;
+    background-size: cover;
+    color:var(--ink);
+    font-family:var(--sans);
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+    min-height: 100vh;
+  }
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;transition:0.15s;}
+  ::-webkit-scrollbar{width:10px;height:10px}
+  ::-webkit-scrollbar-thumb{background:var(--rule);border-radius:8px}
+
+  .app{display:grid;grid-template-columns:244px minmax(0,1fr);min-height:100vh}
+
+  /* Sidebar */
+  .side{
+    border-right:1px solid var(--line);padding:20px 16px;position:sticky;top:0;height:100vh;
+    display:flex;flex-direction:column;gap:4px;
+    background:color-mix(in srgb, var(--card) 85%, transparent);
+    backdrop-filter:blur(16px);overflow-y:auto;
+  }
+  .logo{display:flex;align-items:center;gap:9px;padding:4px 8px 14px}
+  .logo .dot{width:28px;height:28px;border-radius:8px;background:var(--v);display:grid;place-items:center;color:#fff;font-weight:700;font-size:15px}
+  .logo .wm{font-weight:700;font-size:21px;letter-spacing:-.02em}
+  .logo .wm b{color:var(--v)}
+  .nav{display:flex;flex-direction:column;gap:2px}
+  .navi{display:flex;align-items:center;gap:11px;padding:8.5px 12px;border-radius:10px;font-size:13.5px;font-weight:500;color:var(--soft);text-align:left;width:100%;position:relative}
+  .navi:hover{background:var(--chip);color:var(--ink)}
+  .navi.on{background:var(--v-soft);color:var(--v);font-weight:600}
+  .navi .ic{width:18px;height:18px;flex:0 0 18px;stroke:currentColor;fill:none;stroke-width:1.9}
+  .navi .badge{margin-left:auto;background:var(--c);color:#fff;font-size:10.5px;font-weight:700;border-radius:999px;min-width:18px;height:18px;display:grid;place-items:center;padding:0 5px}
+  .navi .badge.soft{background:var(--v-soft);color:var(--v)}
+  .side .foot{margin-top:auto;border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:6px}
+  .me{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:10px;cursor:pointer;}
+  .me:hover{background:var(--chip)}
+  .av{width:34px;height:34px;border-radius:9px;background:var(--t);color:#fff;display:grid;place-items:center;font-family:var(--serif);font-weight:600;font-size:15px;flex:0 0 34px}
+  .me .mn{font-size:13px;font-weight:600;line-height:1.1}
+  .me .ms{font-size:11px;color:var(--faint)}
+  .side-actions{display:flex;gap:6px;padding:0 4px}
+  .side-actions button{font-size:11px;font-weight:600;color:var(--soft);background:var(--chip);padding:5px 8px;border-radius:7px;flex:1;text-align:center}
+  .side-actions button:hover{color:var(--ink);background:var(--line)}
+
+  /* Main */
+  .main{min-width:0;display:flex;flex-direction:column}
+  .top{
+    position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--paper) 75%,transparent);
+    backdrop-filter:blur(16px);border-bottom:1px solid var(--line);
+    padding:14px clamp(16px,3vw,30px);display:flex;align-items:center;gap:14px;
+  }
+  .htitle{font-family:var(--serif);font-weight:600;font-size:clamp(18px,2.4vw,24px);letter-spacing:-.01em}
+  .hsub{font-size:12px;color:var(--faint);margin-top:1px}
+  .search{
+    margin-left:auto;display:flex;align-items:center;gap:8px;
+    background:color-mix(in srgb, var(--card) 85%, transparent);
+    border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-width:190px;color:var(--faint);
+    transition:0.2s; backdrop-filter:blur(10px);
+  }
+  .search:focus-within{border-color:var(--v); box-shadow:0 0 0 2px var(--v-soft);}
+  .search input{border:none;background:none;outline:none;font-family:inherit;font-size:13px;color:var(--ink);width:100%}
+  .search input::placeholder{color:var(--faint)}
+  .post{background:var(--v);color:#fff;font-weight:600;font-size:13px;padding:9px 15px;border-radius:10px;white-space:nowrap}
+  .post:hover{background:var(--ink); filter:brightness(1.1)}
+
+  .body{padding:clamp(16px,3vw,28px);max-width:960px;width:100%}
+
+  /* Filters */
+  .filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:20px}
+  .flabel{font-size:11px;color:var(--faint);font-weight:600;margin-right:2px}
+  .chip{
+    font-size:12.5px;font-weight:500;color:var(--soft);
+    background:color-mix(in srgb, var(--card) 80%, transparent);
+    border:1px solid var(--line);border-radius:999px;padding:6px 13px;transition:.12s;
+    backdrop-filter:blur(8px);
+  }
+  .chip:hover{border-color:var(--rule);color:var(--ink)}
+  .chip.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .chip.on:hover{color:var(--paper)}
+  .sortbar{display:flex;gap:4px;margin-left:auto;background:var(--chip);border-radius:999px;padding:3px}
+  .sortbar button{font-size:12px;font-weight:600;color:var(--soft);padding:5px 12px;border-radius:999px}
+  .sortbar button.on{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+
+  /* Cards / lists */
+  .stack{display:flex;flex-direction:column;gap:12px}
+  .item{
+    background:color-mix(in srgb, var(--card) 85%, transparent);
+    backdrop-filter:blur(14px);
+    border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:var(--shadow);transition:.15s
+  }
+  .item:hover{border-color:var(--rule); box-shadow:0 6px 20px rgba(33,29,46,.08); transform:translateY(-1px);}
+  .clk{cursor:pointer}
+  .tagrow{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:9px}
+  .tag{font-size:11px;font-weight:600;padding:2.5px 9px;border-radius:6px;background:var(--chip);color:var(--soft)}
+  .tag.fac{background:var(--v-soft);color:var(--v)}
+  .tag.org{background:color-mix(in srgb,var(--r) 14%,transparent);color:var(--r)}
+  .tag.mk{background:color-mix(in srgb,var(--t) 14%,transparent);color:var(--t)}
+  .tag.dl{background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c)}
+  .tag.dot{background:none;color:var(--faint);padding:0}
+  .ititle{font-size:16px;font-weight:600;line-height:1.3;letter-spacing:-.01em}
+  .idesc{font-size:13.5px;color:var(--soft);margin-top:6px;line-height:1.5}
+  .imeta{display:flex;align-items:center;gap:16px;margin-top:12px;font-size:12.5px;color:var(--faint);flex-wrap:wrap}
+  .imeta .mi{display:flex;align-items:center;gap:5px}
+  .imeta svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8}
+  .imeta b{color:var(--soft);font-weight:600}
+
+  /* Bounty & Alumni specifics */
+  .bounty{display:flex;gap:16px;align-items:flex-start}
+  .bounty .bmain{flex:1;min-width:0}
+  .bounty .bside{text-align:right;flex:0 0 auto;padding-left:14px;border-left:1px solid var(--line)}
+  .price{font-family:var(--serif);font-weight:600;font-size:20px;color:var(--ink);white-space:nowrap}
+  .due{font-size:11.5px;color:var(--c);font-weight:600;margin-top:3px}
+  .action-btn{margin-top:10px;background:var(--ink);color:var(--paper);font-weight:600;font-size:12.5px;padding:9px 15px;border-radius:9px;width:100%;text-align:center;}
+  .action-btn.primary{background:var(--v);color:#fff}
+  .action-btn:hover{filter:brightness(1.1); transform:translateY(-1px);}
+  .action-btn:active{transform:translateY(1px);}
+  @media(max-width:560px){.bounty{flex-direction:column}.bounty .bside{border-left:none;border-top:1px solid var(--line);padding:12px 0 0;width:100%;text-align:left;display:flex;align-items:center;justify-content:space-between}.action-btn{width:auto}}
+
+  /* Services & Grid */
+  .sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+  .svc{display:flex;flex-direction:column;}
+  .svc .shead{display:flex;gap:11px;align-items:center;margin-bottom:11px}
+  .svc .sav{width:42px;height:42px;border-radius:11px;display:grid;place-items:center;color:#fff;font-family:var(--serif);font-weight:600;font-size:17px;flex:0 0 42px}
+  .svc .sn{font-size:14.5px;font-weight:600;line-height:1.1}
+  .svc .sf{font-size:11.5px;color:var(--faint);margin-top:2px}
+  .svc .sskill{font-size:13px;color:var(--soft);line-height:1.45;flex:1;}
+  .svc .srow{display:flex;align-items:center;justify-content:space-between;margin-top:12px;padding-top:11px;border-top:1px solid var(--line)}
+  .svc .sprice{font-size:13px;font-weight:600}
+  .star{color:var(--a);font-size:12.5px;font-weight:600}
+
+  /* Section titles inside feed */
+  .sect{display:flex;align-items:center;gap:9px;margin:26px 0 12px}
+  .sect:first-child{margin-top:0}
+  .sect h3{font-size:12px;font-weight:700;color:var(--faint);letter-spacing:.06em}
+  .sect .ln{flex:1;height:1px;background:var(--line)}
+  .sect a{font-size:12px;color:var(--v);font-weight:600;cursor:pointer;}
+  .sect a:hover{text-decoration:underline;}
+
+  /* Thread detail */
+  .back{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--soft);margin-bottom:16px}
+  .back:hover{color:var(--ink)}
+  .thread .ttitle{font-family:var(--serif);font-weight:600;font-size:23px;line-height:1.2;letter-spacing:-.01em;margin:10px 0}
+  .tbody{font-size:14.5px;color:var(--ink);line-height:1.6;margin:14px 0}
+  .tbody p{margin-bottom:10px}
+  .vote{display:flex;align-items:center;gap:14px;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:16px 0;font-size:13px;color:var(--soft);font-weight:600}
+  .vote button{display:flex;align-items:center;gap:6px;color:var(--soft)}
+  .vote button:hover{color:var(--v)}
+  .cmts{margin-top:20px;display:flex;flex-direction:column;gap:16px}
+  .cmt{display:flex;gap:11px}
+  .cmt .cav{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:#fff;font-size:12px;font-weight:600;font-family:var(--serif);flex:0 0 30px}
+  .cmt .cn{font-size:12.5px;font-weight:600}
+  .cmt .cn span{color:var(--faint);font-weight:400;margin-left:6px}
+  .cmt .ct{font-size:13.5px;color:var(--ink);line-height:1.5;margin-top:3px}
+  .cmt.reply{margin-left:41px}
+
+  /* Profile */
+  .phead{
+    background:color-mix(in srgb, var(--card) 85%, transparent);
+    backdrop-filter:blur(14px);
+    border:1px solid var(--line);border-radius:14px;padding:22px;box-shadow:var(--shadow)
+  }
+  .phead .prow{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+  .phead .pav{width:64px;height:64px;border-radius:16px;background:var(--t);color:#fff;display:grid;place-items:center;font-family:var(--serif);font-weight:600;font-size:26px;flex:0 0 64px}
+  .phead .pn{font-family:var(--serif);font-weight:600;font-size:22px}
+  .verif{font-size:11px;font-weight:600;color:var(--t);display:inline-flex;align-items:center;gap:4px;margin-top:3px}
+  .pstats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:11px;overflow:hidden;margin-top:18px}
+  .ps{background:color-mix(in srgb, var(--card) 90%, transparent);padding:12px;text-align:center}
+  .ps .pv{font-family:var(--serif);font-weight:600;font-size:19px}
+  .ps .pk{font-size:11px;color:var(--faint);margin-top:2px}
+  .skills{display:flex;gap:7px;flex-wrap:wrap;margin-top:16px}
+
+  /* Polished Calendar */
+  .cal-layout{display:grid;grid-template-columns:1.15fr 1fr;gap:18px;align-items:start}
+  @media(max-width:760px){.cal-layout{grid-template-columns:1fr}}
+  .cal-card{
+    background:color-mix(in srgb, var(--card) 90%, transparent);
+    backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow)
+  }
+  .cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+  .cal-title{font-family:var(--serif);font-size:18px;font-weight:600}
+  .cal-nav{display:flex;gap:6px}
+  .cal-nav button{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;font-weight:600}
+  .cal-nav button:hover{background:var(--chip)}
+  .cal-dow{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:11px;font-weight:700;color:var(--faint);margin-bottom:8px}
+  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+  .cal-day{
+    aspect-ratio:1/1;border-radius:10px;border:1px solid transparent;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;font-size:13px;font-weight:600;position:relative;cursor:pointer;
+    background:color-mix(in srgb, var(--paper) 60%, transparent);transition:0.12s;
+  }
+  .cal-day:hover{border-color:var(--rule);background:var(--chip)}
+  .cal-day.muted{opacity:0.32;pointer-events:none}
+  .cal-day.today{border-color:var(--v);color:var(--v);font-weight:700}
+  .cal-day.sel{background:var(--v);color:#fff;border-color:var(--v);box-shadow:0 4px 12px rgba(108,77,246,0.3)}
+  .cal-dots{display:flex;gap:3px;margin-top:3px;height:5px}
+  .cal-dot{width:5px;height:5px;border-radius:99px}
+  .cal-day.sel .cal-dot{background:#fff!important}
+  .cal-legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:11.5px;color:var(--soft)}
+  .cal-legend span{display:flex;align-items:center;gap:5px}
+
+  /* Feedback & Admin Wall */
+  .fb-stars{display:flex;gap:8px;margin:8px 0 14px}
+  .fb-star{font-size:28px;line-height:1;color:var(--rule);transition:0.15s;cursor:pointer}
+  .fb-star.on,.fb-star:hover{color:var(--a);transform:scale(1.08)}
+  .fb-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
+  .fb-stat-card{background:color-mix(in srgb, var(--card) 88%, transparent);border:1px solid var(--line);border-radius:14px;padding:14px 16px;text-align:center;box-shadow:var(--shadow)}
+  .fb-stat-val{font-family:var(--serif);font-size:24px;font-weight:600;color:var(--ink)}
+  .fb-stat-lbl{font-size:11.5px;color:var(--faint);margin-top:2px}
+
+  /* Auth Gate Screen */
+  .auth-overlay{
+    position:fixed;inset:0;z-index:100;background:rgba(17,15,28,0.68);backdrop-filter:blur(14px);
+    display:none;align-items:center;justify-content:center;padding:16px;
+  }
+  .auth-overlay.on{display:flex}
+  .auth-card{
+    background:var(--card);border:1px solid var(--line);border-radius:20px;width:100%;max-width:440px;
+    padding:26px;box-shadow:0 24px 64px rgba(0,0,0,0.35);max-height:92vh;overflow-y:auto;
+  }
+  .auth-tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--chip);padding:4px;border-radius:11px;margin:16px 0}
+  .auth-tabs button{padding:8px;border-radius:8px;font-size:13px;font-weight:600;color:var(--soft)}
+  .auth-tabs button.on{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+  .preset-box{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+  .preset-title{font-size:11px;font-weight:700;letter-spacing:.05em;color:var(--faint);text-transform:uppercase;margin-bottom:10px}
+  .preset-grid{display:grid;grid-template-columns:1fr;gap:7px}
+  .preset-btn{
+    display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;border:1px solid var(--line);
+    background:var(--paper);text-align:left;font-size:12.5px;transition:0.15s;
+  }
+  .preset-btn:hover{border-color:var(--v);background:var(--v-soft)}
+
+  /* Interactions & Modals */
+  .toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:10px;font-size:13px;font-weight:500;opacity:0;pointer-events:none;transition:.25s;z-index:120;box-shadow:var(--shadow)}
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+  .mback{position:fixed;inset:0;background:rgba(19,17,32,.5);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:16px;z-index:90}
+  .mback.on{display:flex}
+  .modal{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;width:100%;max-width:480px;max-height:90vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+  .mh{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+  .mh h3{font-family:var(--serif);font-size:19px}
+  .ktabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+  .fl{display:block;font-size:12px;font-weight:600;color:var(--soft);margin-bottom:12px}
+  .fl input,.fl textarea,.fl select,.cbar textarea,.cin input{display:block;width:100%;margin-top:5px;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:var(--paper);color:var(--ink);font:inherit;font-size:13.5px;font-weight:400;outline:none}
+  .fl input:focus,.fl textarea:focus,.fl select:focus,.cbar textarea:focus,.cin input:focus{border-color:var(--v)}
+  .fl textarea,.cbar textarea{min-height:80px;resize:vertical}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .action-btn.ghost{background:var(--chip);color:var(--ink)}
+  .action-btn:disabled{opacity:.6;cursor:default;transform:none;filter:none}
+  .btnrow{display:flex;gap:8px;margin-top:12px}.btnrow .action-btn{margin-top:0;flex:1;width:auto}
+  .vote button.act{color:var(--v)}
+  .idesc b{color:var(--ink)}
+  .cbar{margin-top:22px;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+  .rto{align-self:stretch;font-size:12px;color:var(--soft)}.rto a{color:var(--v);cursor:pointer;margin-left:6px;font-weight:600}
+  .item .badge{background:var(--c);color:#fff;font-size:10.5px;font-weight:700;border-radius:999px;min-width:18px;height:18px;display:grid;place-items:center;padding:0 5px}
+  .chead{display:flex;gap:10px;align-items:center;padding-bottom:12px;border-bottom:1px solid var(--line)}
+  .cmsgs{display:flex;flex-direction:column;gap:8px;height:min(52vh,460px);overflow:auto;padding:14px 2px}
+  .bub{max-width:78%;padding:9px 13px;border-radius:14px 14px 14px 4px;background:var(--card);border:1px solid var(--line);font-size:13.5px;align-self:flex-start}
+  .bub.me{align-self:flex-end;background:var(--v);color:#fff;border-color:var(--v);border-radius:14px 14px 4px 14px}
+  .bub small{display:block;font-size:10px;opacity:.6;margin-top:2px}
+  .cin{display:flex;gap:8px;padding-top:10px;border-top:1px solid var(--line)}
+  .cin input{margin-top:0}
+
+  /* Mobile */
+  .mtop, .mnav {display:none}
+  @media(max-width:860px){
+    .app{grid-template-columns:1fr}
+    .side{display:none}
+    body{padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}
+    .mtop{
+      display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);
+      position:sticky;top:0;background:color-mix(in srgb, var(--card) 85%, transparent);
+      backdrop-filter:blur(12px);z-index:10;
+    }
+    .top{position:static;flex-wrap:wrap;gap:10px;padding:12px 16px}
+    .top>div:first-child{flex:1;min-width:0}
+    .search{order:3;flex:1 1 100%;margin-left:0;width:auto;min-width:0;padding:10px 12px}
+    .search input{display:block;font-size:16px}
+    .post{padding:10px 14px}
+    .mnav{position:fixed;top:auto;bottom:0;left:0;right:0;z-index:40;display:flex;justify-content:space-around;gap:0;overflow:visible;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);border-bottom:none;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(16px)}
+    .mnav button{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;border:none;background:none;border-radius:10px;padding:6px 2px;font-size:10.5px;font-weight:600;color:var(--faint)}
+    .mnav button.on{background:var(--v-soft);color:var(--v)}
+    .mnav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9}
+    .mnav .mb{position:absolute;top:2px;left:calc(50% + 6px);background:var(--c);color:#fff;font-style:normal;font-size:9.5px;font-weight:700;border-radius:999px;min-width:16px;height:16px;display:grid;place-items:center;padding:0 4px}
+    .toast{bottom:calc(84px + env(safe-area-inset-bottom,0px));max-width:90vw;text-align:center}
+    .mback{align-items:flex-end;padding:0}
+    .modal{max-width:none;border-radius:18px 18px 0 0;padding:18px 18px calc(20px + env(safe-area-inset-bottom,0px));max-height:88vh}
+    .fl input,.fl textarea,.fl select,.cbar textarea,.cin input{font-size:16px}
+    .pstats,.fb-stats{grid-template-columns:repeat(2,1fr)}
+    .sortbar{margin-left:0}
+    .sgrid{grid-template-columns:1fr}
+  }
+/* ---- Gold Studio ---- */
+:root[data-skin][data-skin="noir"]{--paper:#14110A;--card:#1E1A10;--ink:#F6EBCB;--soft:#B8A878;--faint:#84764D;--line:#35301D;--rule:#473F25;--chip:#2A2515;--v:#B8860B;--v-soft:#2E2812;--bg-gradient:radial-gradient(at 0% 0%,rgba(224,179,65,.18),transparent 50%),radial-gradient(at 100% 100%,rgba(224,179,65,.10),transparent 50%),linear-gradient(135deg,#100D07,#1A150A)}
+:root[data-skin][data-skin="sakura"]{--paper:#FBF1F4;--card:#FFFFFF;--ink:#3A2230;--soft:#8A6577;--faint:#B592A4;--line:#F0D9E1;--rule:#E6C4D1;--chip:#F8E4EB;--v:#D6457F;--v-soft:#FDE6EF;--bg-gradient:radial-gradient(at 0% 0%,rgba(214,69,127,.14),transparent 50%),linear-gradient(135deg,#FFF7F9,#FCE9F0)}
+:root[data-skin][data-skin="ocean"]{--paper:#EAF4F8;--card:#FFFFFF;--ink:#0E2A3A;--soft:#4F7285;--faint:#86A3B2;--line:#D3E6EE;--rule:#BFD7E3;--chip:#DCEDF4;--v:#0B7FB5;--v-soft:#D8EEF8;--bg-gradient:radial-gradient(at 100% 0%,rgba(11,127,181,.15),transparent 50%),linear-gradient(135deg,#F1FAFD,#DDEFF7)}
+:root[data-skin][data-skin="terminal"]{--paper:#07120B;--card:#0C1B11;--ink:#C9F7D4;--soft:#7FBF92;--faint:#4E8A62;--line:#173323;--rule:#1F4530;--chip:#12281A;--v:#1F9D55;--v-soft:#0F2E1B;--sans:"Courier New",ui-monospace,monospace;--serif:"Courier New",ui-monospace,monospace;--bg-gradient:linear-gradient(135deg,#050D08,#0A1A10)}
+:root[data-skin][data-skin="aurora"]{--paper:#0F0D1F;--card:#181532;--ink:#F0ECFF;--soft:#AAA3D6;--faint:#7C75AB;--line:#2A2650;--rule:#37326A;--chip:#221E44;--v:#7C5CFF;--v-soft:#272256;--bg-gradient:linear-gradient(120deg,#1B1147,#0B3B47,#3B1245,#0F0D1F,#1B1147)}
+html[data-skin="aurora"] body{background-size:300% 300%;animation:aur 16s ease-in-out infinite alternate}
+@keyframes aur{to{background-position:100% 50%}}
+@keyframes holo{to{background-position:100% 0}}
+@keyframes hue{to{filter:hue-rotate(360deg)}}
+@keyframes gpop{0%{transform:scale(.6);opacity:0}100%{transform:none;opacity:1}}
+@keyframes gslide{from{transform:translateX(-18px);opacity:0}}
+.holo{background:linear-gradient(120deg,#6C4DF6,#0FA592,#DB4E93,#E6890B);background-size:300% 100%;animation:holo 5s ease-in-out infinite alternate}
+.gb{position:relative;display:block;width:fit-content;max-width:100%;padding:9px 14px;margin-top:4px;border:0;font-size:13.5px;line-height:1.45;background:var(--bf);color:var(--bt);border-radius:18px}
+.bub.gb{max-width:78%}
+.gb.s-tail{border-radius:16px 16px 16px 4px}.gb.s-sharp{border-radius:4px}.gb.s-pill{border-radius:999px;padding:8px 16px}
+.gb.fx-glow{box-shadow:0 0 14px var(--bc)}.gb.fx-dashed{outline:2px dashed var(--bc);outline-offset:2px}
+.gb .fl{position:absolute;top:-10px;right:-6px;font-style:normal;font-size:15px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.3))}
+.gb.a-pop{animation:gpop .45s cubic-bezier(.3,1.6,.5,1)}.gb.a-slide{animation:gslide .4s ease-out}
+.gb.holo.a-pop{animation:holo 5s ease-in-out infinite alternate,gpop .45s cubic-bezier(.3,1.6,.5,1)}
+.gb.holo.a-slide{animation:holo 5s ease-in-out infinite alternate,gslide .4s ease-out}
+.nf-gold,.nf-neon,.nf-aurora{-webkit-background-clip:text;background-clip:text;color:transparent!important}
+.nf-gold{background-image:linear-gradient(90deg,#B8860B,#F6D365,#B8860B)}
+.nf-neon{background-image:linear-gradient(90deg,#DB4E93,#6C4DF6)}
+.nf-aurora{background-image:linear-gradient(90deg,#6C4DF6,#0FA592,#DB4E93,#E6890B);background-size:300% 100%;animation:holo 5s ease-in-out infinite alternate}
+.cmt .cn .nm{font-weight:600}
+.tb{font-style:normal;font-size:9.5px;font-weight:700;letter-spacing:.04em;padding:1px 6px;border-radius:99px;margin-left:6px;vertical-align:1px}
+.t-gold{background:#F6E3A1;color:#6B4A00}.t-plat{background:linear-gradient(120deg,#E8E4F5,#C9D6FF);color:#2B2670}
+.fr-gold{box-shadow:0 0 0 2px var(--card),0 0 0 4px #E0B341}
+.fr-neon{box-shadow:0 0 0 2px var(--card),0 0 0 4px #DB4E93,0 0 14px #DB4E93}
+.fr-rainbow{box-shadow:0 0 0 2px var(--card),0 0 0 4px #DB4E93,0 0 14px 2px #6C4DF6;animation:hue 4s linear infinite}
+.pbanner{height:72px;border-radius:10px;margin-bottom:14px}
+.ptitle{display:inline-block;margin-top:4px;padding:2px 9px;border-radius:99px;font-size:11px;font-weight:600;background:var(--v-soft);color:var(--v)}
+.gs-h{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);margin-top:10px}
+.gs-row{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.gs-pv{display:flex;flex-direction:column;gap:8px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--paper);margin:8px 0}
+.gs-pv .gb{align-self:flex-end}
+.gs-note{font-size:11.5px;color:var(--faint)}
+.gs-up{padding:10px 12px;border:1px dashed var(--rule);border-radius:10px;font-size:12.5px;color:var(--soft);margin:6px 0 8px}
+.gs-ls{margin:6px 0 10px 18px;font-size:13px;color:var(--soft);line-height:1.6}
+.sw{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:1px solid rgba(0,0,0,.18)}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- Sidebar -->
+  <aside class="side">
+    <div class="logo"><div class="dot">B</div><div class="wm">Bin<b>nect</b></div></div>
+    <nav class="nav" id="nav"></nav>
+    <div class="foot">
+      <div class="me" onclick="go('profile')">
+        <div class="av" id="sideAv">KT</div>
+        <div style="min-width:0">
+          <div class="mn" id="sideName">Kevin T.</div>
+          <div class="ms" id="melvl">Business · Yr 2 · ⚡ 340</div>
+        </div>
+      </div>
+      <div class="side-actions">
+        <button onclick="openAuthGate('signin')">Switch User</button>
+        <button onclick="resetExpoDemo()" title="Clear all demo state for next visitor">Reset Demo</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Mobile top -->
+  <div class="mtop">
+    <div class="logo" style="padding:0"><div class="dot">B</div><div class="wm">Bin<b>nect</b></div></div>
+    <button class="chip" style="padding:5px 10px;font-size:11.5px" onclick="openAuthGate('signin')">Switch User</button>
+  </div>
+  <div class="mnav" id="mnav"></div>
+
+  <!-- Main -->
+  <main class="main">
+    <div class="top">
+      <div>
+        <div class="htitle" id="htitle">Home</div>
+        <div class="hsub" id="hsub">What's happening across BINUS today</div>
+      </div>
+      <div class="search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="searchInput" placeholder="Search Binnect…">
+      </div>
+      <button class="post" id="postbtn">+ Post</button>
+    </div>
+    <div class="body" id="view"></div>
+  </main>
+</div>
+
+<!-- Auth Gate Overlay -->
+<div id="authOverlay" class="auth-overlay"></div>
+
+<!-- Universal Modal & Toast -->
+<div id="mback" class="mback"></div>
+<div id="toast" class="toast"></div>
+
+<script>
+/* ---------- Navigation & Titles ---------- */
+const NAV=[
+  ["home","Home","M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"],
+  ["forums","Forums","M8 12h8M8 8h8M8 16h5M4 5h16v11H8l-4 4z"],
+  ["calendar","Calendar","M3 8h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM8 2v4M16 2v4"],
+  ["bounties","Bounties","M12 3l2.5 5 5.5.8-4 3.9 1 5.5L12 21l-5-2.3 1-5.5-4-3.9 5.5-.8z"],
+  ["services","Services","M6 7V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v2M3 7h18v12H3zM9 11h6"],
+  ["news","News & Insights","M4 5h13v14H4zM8 9h6M8 12h6M8 15h4M17 8h3v9a2 2 0 0 1-2 2"],
+  ["alumni","Alumni Network","M16 6V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2m-4 0h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"],
+  ["messages","Messages","M4 5h16v11H9l-5 4z"],
+  ["feedback","Expo Feedback","M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"],
+  ["profile","Profile","M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM5 20a7 7 0 0 1 14 0"],
+];
+const TITLES={
+  home:["Home","What's happening across BINUS today"],
+  forums:["Forums","Threads, questions & discussion — filter to your world"],
+  calendar:["Campus Calendar","Academic deadlines, UKM auditions & campus-wide events"],
+  news:["News & Insights","Campus news, org announcements & academic tips"],
+  bounties:["Bounties","Request tutoring or gigs — or claim one and earn"],
+  services:["Services","Hire verified Binusians by skill"],
+  alumni:["Alumni Network", "Connect with BINUS graduates for mentorship & career advice"],
+  messages:["Messages","Coordinate your bounties & gigs"],
+  feedback:["Expo Feedback","Share your thoughts on Binnect — or inspect live booth responses"],
+  profile:["Profile","Your reputation across Binnect"]
+};
+
+/* ---------- Core Data ---------- */
+const threads=[
+ {id:1,title:"[Question] Business Statistics AOL — how big should our sample be?",fac:"Business",mk:"Business Statistics",org:null,body:["We're comparing investment behaviour of Finance vs Non-Finance students. Prof said n≥30 per group but our lecturer's assistant hinted we need more for the t-test to hold. What did your group actually use?","Also — did anyone use G*Power to justify it, or is that overkill for an AOL?"],up:47,cm:12,who:"Owen · IBM",time:"3h",hot:98,
+   cmts:[["AR","Aisyah · Accounting","5h","30 per group is the floor, not the target. We used 60/60 and the examiner specifically praised the power justification. G*Power takes 5 min, do it.","var(--v)"],
+        ["BS","Bimo · Ind. Eng","4h","honestly we did 35 each and passed fine 😅 depends how strict your reviewer is","var(--c)",1]]},
+ {id:2,title:"UKM Band BINUS open recruitment 2026 is LIVE — audition tips?",fac:null,mk:null,org:"UKM Band BINUS",body:["Auditions open next week for vocals, guitar, bass, keys and drums. Committee here 👋 — ask us anything.","Tip: prepare ONE song you can play in your sleep, not three you half-know."],up:128,cm:34,who:"UKM Band BINUS",time:"6h",hot:96,
+   cmts:[["MK","Michelle · Info Sys","5h","Do first-years have a real shot or is it mostly seniors? 🥲","var(--t)"],
+        ["KT","Committee","5h","First-years get in every year — we care about attitude + reliability more than being a virtuoso.","var(--v)",1]]},
+ {id:3,title:"Best electives for International Business students? (ranked by workload)",fac:"Business",mk:null,org:null,body:["Making my study plan for next sem. Looking for electives that are actually useful AND won't wreck my GPA. Drop your tier list."],up:73,cm:21,who:"Sinta · IR",time:"9h",hot:88,cmts:[["DH","Daniel · MarComm","7h","Digital Marketing is a free A if you post consistently. Avoid Intl Trade Law unless you like reading.","var(--r)"]]},
+ {id:4,title:"[Poll] Online vs on-campus midterms — which do you actually prefer?",fac:null,mk:null,org:null,body:["Curious where everyone stands before the faculty decides for next term."],up:56,cm:40,who:"Clara · Psych",time:"1d",hot:80,cmts:[["FN","Fajar · Comp Eng","20h","Online. I do not want to explain to anyone why I'm sweating during a paper exam.","var(--a)"]]},
+ {id:5,title:"Financial Accounting — anyone have the recap for adjusting entries?",fac:"Accounting",mk:"Financial Accounting",org:null,body:["Midterm is Thursday and Chapter 4 broke my brain. Willing to pay for a good walkthrough (posting a bounty too)."],up:31,cm:8,who:"Bimo · Ind. Eng",time:"1d",hot:71,cmts:[["AR","Aisyah · Accounting","22h","I tutor this — check my Services profile. Adjusting entries click once you separate accruals from deferrals.","var(--v)"]]},
+];
+const news=[
+ {title:"BINUS opens 2026 internship batch with 40+ partner companies",tag:["fac","Career · All Faculties"],desc:"Enrichment Program registration is open until the 30th. Slots at Gojek, BCA, Unilever and more — apply early, popular tracks close fast.",src:"Enrichment Office",time:"2h",rd:"4 min"},
+ {title:"UKM Band BINUS to headline the Anniversary Concert",tag:["org","UKM Band BINUS"],desc:"The committee confirmed a 45-minute set at Kijang Hall. Ticket pre-sale for members starts next week through Binnect.",src:"UKM Band BINUS",time:"7h",rd:"2 min"},
+ {title:"New continuous-assessment weighting for Business Ethics announced",tag:["mk","Business Ethics"],desc:"Final exam drops from 40% to 30%; the AOL paper now carries 25%. Applies from this semester onward.",src:"Faculty of Business",time:"1d",rd:"3 min"},
+ {title:"How to survive AOL season: 5 habits from students who scored A",tag:["","Insight"],desc:"Start the literature review in week 2, not week 10. Book your data collection before everyone else floods the same respondents.",src:"Binnect Editorial",time:"2d",rd:"6 min"},
+];
+const bounties=[
+ {title:"Need a Business Statistics tutor before Friday's exam",cat:"Tutoring",mk:"Business Statistics",desc:"Struggling with hypothesis testing & regression. Want a 2-hour crash session, online is fine. Tonight or tomorrow.",price:"Rp 150k",due:"Due in 2 days",who:"Bimo · Ind. Eng",off:5},
+ {title:"Design a poster for the UKM Band Anniversary Concert",cat:"Design",org:"UKM Band BINUS",desc:"A3 + Instagram version. We have the theme and photos, need someone with a strong layout eye. Portfolio required.",price:"Rp 250k",due:"Due in 5 days",who:"UKM Band BINUS",off:9},
+ {title:"Debug the login page on my React web app",cat:"Coding",mk:null,desc:"Auth works locally but breaks on deploy (Vercel). Probably an env-var / redirect issue. Screen-share and fix it with me.",price:"Rp 300k",due:"Due in 3 days",who:"Kevin · IBM",off:3},
+ {title:"Proofread my thesis chapter (International Relations, 18 pages)",cat:"Writing",mk:null,desc:"Grammar, flow and citation formatting (APA 7). Native-level English preferred. No content rewriting needed.",price:"Rp 100k",due:"Due in 4 days",who:"Sinta · IR",off:7},
+ {title:"20 survey respondents needed for my Marketing AOL",cat:"Micro-task",mk:"Marketing Management",desc:"5-minute Google Form, must be active BINUS students. Screenshot proof = paid. First come first served.",price:"Rp 5k each",due:"Due in 6 days",who:"Daniel · MarComm",off:14},
+];
+const services=[
+ {ini:"RA",ac:"var(--v)",n:"Reza Alfarizi",f:"Computer Science · Yr 3",s:"Full-stack web dev — landing pages, dashboards, bug fixes. Fast turnaround.",p:"from Rp 250k",r:"4.9",jobs:"31 jobs"},
+ {ini:"AR",ac:"var(--a)",n:"Aisyah Rahmawati",f:"Accounting · Yr 3",s:"Accounting & tax tutoring. Financial Accounting, Cost, Taxation. Lab assistant.",p:"Rp 75k / hr",r:"5.0",jobs:"48 jobs"},
+ {ini:"NP",ac:"var(--t)",n:"Nadia Puteri",f:"Design (New Media) · Yr 3",s:"Posters, logos & social media kits for orgs and events. 24h rush available.",p:"from Rp 150k",r:"4.8",jobs:"27 jobs"},
+ {ini:"DH",ac:"var(--r)",n:"Daniel Hutabarat",f:"MarComm · Yr 4",s:"Campus social media management & content shoots for events and small brands.",p:"from Rp 200k",r:"4.7",jobs:"19 jobs"},
+];
+const alumniNet=[
+ {ini:"AR",ac:"var(--a)",n:"Arif Rahman",f:"Business Management · Class of 2021",role:"Supply Chain Manager",co:"Global Export Systems",s:"Happy to chat about transitioning from local operations to international logistics.",tg:["Mentorship","Export","Operations"]},
+ {ini:"LM",ac:"var(--v)",n:"Lina M.",f:"Computer Science · Class of 2023",role:"Frontend Engineer",co:"Tech Startup",s:"Available for code reviews, discussions on React architectures, and startup funding.",tg:["Tech","Startup","App Dev"]},
+ {ini:"JD",ac:"var(--t)",n:"Jovan D.",f:"MarComm · Class of 2022",role:"Public Relations Lead",co:"Major Label Records",s:"Former UKM Band BINUS PR. Let's talk event planning, sponsorships, and music industry.",tg:["Mentorship","UKM Band","PR"]}
+];
+
+/* ---------- Calendar Events Data (October 2026) ---------- */
+const defaultEvents=[
+  {id:501,day:5,title:"Enrichment Internship Clinic",cat:"Academic",time:"13:00 – 15:00",loc:"Anggrek R.401",desc:"CV review and partner company Q&A with Career Center."},
+  {id:502,day:12,title:"UKM Band BINUS Auditions — Day 1",cat:"UKM & Orgs",time:"16:00 – 20:00",loc:"Kijang Studio B",desc:"Live auditions for rhythm section (drums & bass)."},
+  {id:503,day:15,title:"Business Statistics AOL Proposal Due",cat:"Deadlines",time:"23:59 WIB",loc:"BINUSMAYA LMS",desc:"Submit group dataset & G*Power sample size justification."},
+  {id:504,day:20,title:"Binnect Innovation Expo Showcase",cat:"Academic",time:"09:00 – 16:00",loc:"Main Atrium",desc:"Live booth demo! Test out Binnect features & drop feedback."},
+  {id:505,day:20,title:"Bounty Rush: React App Debugging",cat:"Bounties",time:"19:00 WIB",loc:"Discord / Online",desc:"Screen-share debugging session for Vercel deployment bounty."},
+  {id:506,day:24,title:"UKM Band Anniversary Concert",cat:"UKM & Orgs",time:"18:30 – 21:30",loc:"Kijang Hall",desc:"Headline 45-minute showcase + sub-culture archetype stages."},
+  {id:507,day:28,title:"Financial Accounting Midterm Review",cat:"Academic",time:"14:00 – 16:00",loc:"Alam Sutera B0302",desc:"Peer-led crash course on adjusting entries & accruals."},
+  {id:508,day:30,title:"Enrichment Batch Registration Closes",cat:"Deadlines",time:"17:00 WIB",loc:"Enrichment Portal",desc:"Final deadline for partner track selection."}
+];
+let calEvents = JSON.parse(localStorage.getItem('binnect_cal') || 'null') || defaultEvents;
+
+/* ---------- Initial Feedback Data ---------- */
+const defaultFeedback=[
+  {id:901,name:"Clarissa Putri",role:"Student · Design",rating:5,cat:"UI / Design",msg:"Love the warm paper aesthetic and how clean the bounty cards look! Super easy to read.",time:"18m ago"},
+  {id:902,name:"Dr. Hendra Wijaya",role:"Faculty / Judge",rating:5,cat:"Core Concept",msg:"Combining peer tutoring bounties with verified BINUS credentials solves a real campus trust problem.",time:"1h ago"},
+  {id:903,name:"Rayhan K.",role:"Student · SoCS",rating:4,cat:"Feature Idea",msg:"Would be awesome if the calendar synced directly with BINUSMAYA exam schedules.",time:"2h ago"}
+];
+let feedbackList = JSON.parse(localStorage.getItem('binnect_feedback') || 'null') || defaultFeedback;
+
+/* ---------- Filter sets & State ---------- */
+const FILTERS={
+ forums:{label:"Space",opts:["All","My Faculty","Business Statistics","UKM Band BINUS","Financial Accounting","General"]},
+ calendar:{label:"Event Type",opts:["All","Academic","UKM & Orgs","Deadlines","Bounties"]},
+ news:{label:"Filter",opts:["All","My Faculty","Business Ethics","UKM Band BINUS","Career","Insight"]},
+ bounties:{label:"Category",opts:["All","Tutoring","Design","Coding","Writing","Micro-task"]},
+ services:{label:"Skill",opts:["All","Tutoring","Web Dev","Design","Social Media"]},
+ alumni:{label:"Industry",opts:["All","Mentorship","Export","Tech","PR"]},
+};
+let state={
+  view:"home",filter:"All",sort:"Hot",thread:null,news:null,chat:null,reply:null,draft:"",
+  ptab:"Activity",ck:"Thread",searchQuery:"",
+  calDay:20,calMonth:9,calYear:2026, // Oct 2026 (0-indexed month 9)
+  fbView:"form",fbFilter:"All",fbStars:5
+};
+
+/* ---------- User Session & Auth Gate ---------- */
+let currentUser = JSON.parse(localStorage.getItem('binnect_user') || 'null');
+
+function getMeTag(){
+  if(!currentUser) return "Kevin · IBM";
+  const first = currentUser.name.split(" ")[0];
+  const shortMaj = currentUser.major.split(" ").map(w=>w[0]).join("");
+  return `${first} · ${shortMaj}`;
+}
+
+function initAuth(){
+  if(!currentUser){
+    openAuthGate('signin');
+  } else {
+    syncUserUI();
+  }
+}
+
+function openAuthGate(tab='signin'){
+  const ov = $("#authOverlay");
+  ov.classList.add("on");
+  ov.innerHTML = `
+    <div class="auth-card">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <div class="logo" style="padding:0"><div class="dot">B</div><div class="wm">Bin<b>nect</b></div></div>
+        ${currentUser ? `<button onclick="closeAuthGate()" style="font-size:13px;color:var(--faint);font-weight:600">✕ Close</button>` : `<span class="tag fac">Expo Prototype</span>`}
+      </div>
+      <p class="idesc" style="margin-top:8px">The verified campus community, peer bounty marketplace & student network for BINUS University.</p>
+
+      <div class="auth-tabs">
+        <button class="${tab==='signin'?'on':''}" onclick="openAuthGate('signin')">Sign In</button>
+        <button class="${tab==='signup'?'on':''}" onclick="openAuthGate('signup')">Create Account</button>
+      </div>
+
+      ${tab==='signin' ? `
+        <label class="fl">BINUS Email
+          <input id="au_email" placeholder="name@binus.ac.id" value="kevin.tanuwijaya@binus.ac.id">
+        </label>
+        <label class="fl">Password
+          <input id="au_pass" type="password" placeholder="••••••••" value="binusian2026">
+        </label>
+        <button class="action-btn primary" style="margin-top:6px" onclick="submitSignIn()">Sign In to Binnect →</button>
+      ` : `
+        <label class="fl">Full Name
+          <input id="au_name" placeholder="e.g. Nathanael Owen">
+        </label>
+        <div class="two">
+          <label class="fl">BINUS Email
+            <input id="au_email" placeholder="you@binus.ac.id">
+          </label>
+          <label class="fl">Student ID (NIM)
+            <input id="au_nim" placeholder="2802512345">
+          </label>
+        </div>
+        <div class="two">
+          <label class="fl">Faculty / Major
+            <select id="au_major">
+              <option value="International Business">International Business</option>
+              <option value="Computer Science">Computer Science</option>
+              <option value="Visual Comm. Design">Visual Comm. Design</option>
+              <option value="Accounting">Accounting</option>
+              <option value="Marketing Comm.">Marketing Comm.</option>
+            </select>
+          </label>
+          <label class="fl">Role / Year
+            <select id="au_year">
+              <option value="Yr 1">Year 1 Student</option>
+              <option value="Yr 2" selected>Year 2 Student</option>
+              <option value="Yr 3">Year 3 Student</option>
+              <option value="Yr 4">Year 4 Student</option>
+              <option value="Judge">Expo Judge / Faculty</option>
+            </select>
+          </label>
+        </div>
+        <button class="action-btn primary" style="margin-top:6px" onclick="submitSignUp()">Verify & Join Binnect →</button>
+      `}
+
+      <div class="preset-box">
+        <div class="preset-title">⚡ Instant Expo Demo Presets (1-Click)</div>
+        <div class="preset-grid">
+          <button class="preset-btn" onclick="quickPreset('Kevin Tanuwijaya','International Business','Yr 2','KT','var(--t)')">
+            <div class="av" style="background:var(--t);width:30px;height:30px;flex:0 0 30px;font-size:13px">KT</div>
+            <div><b>Kevin Tanuwijaya</b><div style="font-size:11px;color:var(--faint)">International Business · Yr 2 (Default Demo)</div></div>
+          </button>
+          <button class="preset-btn" onclick="quickPreset('Aisyah Rahmawati','Accounting','Yr 3','AR','var(--a)')">
+            <div class="av" style="background:var(--a);width:30px;height:30px;flex:0 0 30px;font-size:13px">AR</div>
+            <div><b>Aisyah Rahmawati</b><div style="font-size:11px;color:var(--faint)">Accounting Tutor · Yr 3 · Top Earner</div></div>
+          </button>
+          <button class="preset-btn" onclick="quickPreset('Expo Judge / Visitor','BINUS Faculty & Guest','VIP','EJ','var(--v)')">
+            <div class="av" style="background:var(--v);width:30px;height:30px;flex:0 0 30px;font-size:13px">EJ</div>
+            <div><b>Expo Judge / Booth Visitor</b><div style="font-size:11px;color:var(--faint)">Reviewer Mode · Full Access</div></div>
+          </button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function closeAuthGate(){
+  $("#authOverlay").classList.remove("on");
+}
+
+function submitSignIn(){
+  const em = g("au_email") || "student@binus.ac.id";
+  const rawName = em.split("@")[0].replace(/[._]/g," ").replace(/\b\w/g,l=>l.toUpperCase());
+  quickPreset(rawName || "Kevin Tanuwijaya", "International Business", "Yr 2", null, "var(--t)");
+}
+
+function submitSignUp(){
+  const name = g("au_name");
+  if(!name) return toast("Please enter your full name");
+  const major = g("au_major") || "International Business";
+  const yr = g("au_year") || "Yr 2";
+  quickPreset(name, major, yr, null, "var(--v)");
+}
+
+function quickPreset(name, major, year, ini, col){
+  const initials = ini || name.split(" ").map(w=>w[0]).join("").slice(0,2).toUpperCase();
+  currentUser = { name, major, year, ini: initials, col: col||"var(--t)", karma: 340 };
+  localStorage.setItem('binnect_user', JSON.stringify(currentUser));
+  closeAuthGate();
+  syncUserUI();
+  render();
+  toast(`Welcome to Binnect, ${name}!`);
+}
+
+function syncUserUI(){
+  if(!currentUser) return;
+  $("#sideName").textContent = currentUser.name;$("#sideName").className="mn "+nfC();
+  $("#melvl").textContent = `${currentUser.major} · ${currentUser.year} · ⚡ ${kr}`;
+  const av = $("#sideAv");
+  av.textContent = currentUser.ini;
+  av.style.background = currentUser.col || "var(--t)";av.className="av "+frC();
+}
+
+function resetExpoDemo(){
+  localStorage.removeItem('binnect_user');
+  localStorage.removeItem('binnect_feedback');
+  localStorage.removeItem('binnect_cal');localStorage.removeItem('binnect_perks');
+  location.reload();
+}
+
+/* ---------- Helpers ---------- */
+const $=s=>document.querySelector(s);
+const tag=(cls,txt)=>`<span class="tag ${cls}">${txt}</span>`;
+const dot=`<span class="tag dot">·</span>`;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let uid=100,kr=340,hired=12;
+[threads,news,bounties,services,alumniNet].forEach(a=>a.forEach(x=>{x.id=x.id||++uid}));
+threads.forEach(t=>{t.vote=0;t.cmts=t.cmts.map(c=>({i:c[0],n:c[1],tm:c[2],x:c[3],col:c[4],rp:!!c[5],l:0,lk:false}))});
+news[0].fac=news[2].fac="Business";
+[["Interested students should prepare an updated CV and transcript before registering. Several tracks require a short online assessment, so check the requirements early.","Questions? The Enrichment Office holds open consultations every Wednesday."],
+ ["Rehearsals start this week, and the committee is still looking for stage crew and volunteers.","Members get early ticket access, and a few backstage passes will be raffled on Binnect."],
+ ["Lecturers will release updated course outlines by the end of the week. Students already mid-semester will be graded under the new weighting.","The faculty says the change reduces high-stakes pressure on final exams. Contact your academic advisor if anything is unclear."],
+ ["Pick your topic early and confirm access to respondents before anything else. Students who scored well also met their supervisors regularly, not just before deadlines.","Keep a running reference list from week one and never leave formatting for the last night."]
+].forEach((m,i)=>news[i].more=m);
+
+const convos=[
+ {n:"Aisyah Rahmawati",i:"AR",col:"var(--a)",un:1,m:[[0,"Hi! Saw your Statistics bounty — I can do tonight.","1h"],[1,"Perfect, what time works?","1h"],[0,"Great, let's lock 7pm for the Stats session 👍","2m"]]},
+ {n:"Nadia Puteri",i:"NP",col:"var(--t)",un:1,m:[[1,"How's the pitch deck coming along?","3h"],[0,"Sent the poster draft — check the file","1h"]]},
+ {n:"Bimo Santoso",i:"BS",col:"var(--c)",un:1,m:[[0,"bro did you get the recap 😭","3h"]]}];
+const REPLIES=["Sounds good! 👍","Got it, thanks for the details.","Can you share a bit more context?","Let's do it — I'm free this evening.","Sure, I'll follow up shortly."];
+const activity=[`Posted a bounty · <b>Debug the login page on my React web app</b> — 3 offers`,`Started a thread · <b>Best electives for International Business students?</b>`,`Hired <b>Nadia Puteri</b> for a pitch deck design · ★★★★★`];
+const prof={bio:"Passionate about cross-border trade, tech startups, and campus music events.",skills:["Startup","Pitching","Excel","IBM","Networking"]};
+const POOL=[["Reza Alfarizi","RA","var(--v)","Rp 280k","Can start today and share my screen."],["Aisyah Rahmawati","AR","var(--a)","Rp 140k","Tutored this twice — free tonight."],["Nadia Puteri","NP","var(--t)","Rp 260k","Portfolio attached, 24h turnaround."]];
+
+const mins=t=>t==="now"?0:parseInt(t)*(t.endsWith("d")?1440:60);
+const head=t=>`<div class="mh"><h3>${t}</h3><button onclick="closeModal()">✕</button></div>`;
+const L=(l,i)=>`<label class="fl">${l}${i}</label>`;
+const I=(id,ph,v)=>`<input id="${id}" placeholder="${ph}" value="${esc(v||"")}">`;
+const T=(id,ph)=>`<textarea id="${id}" placeholder="${ph}"></textarea>`;
+const S=(id,o)=>`<select id="${id}">${o.map(x=>`<option>${x}</option>`).join("")}</select>`;
+const g=id=>(($("#"+id)||{}).value||"").trim();
+const toast=m=>{const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("on"),2200)};
+const openModal=h=>{$("#mback").innerHTML=`<div class="modal">${h}</div>`;$("#mback").classList.add("on")};
+const closeModal=()=>$("#mback").classList.remove("on");
+const karma=n=>{kr+=Math.round(n*[1,1.5,2][rank()]);syncUserUI()};
+const share=()=>{try{navigator.clipboard.writeText(location.href)}catch(e){}toast("Link copied to clipboard")};
+const unread=()=>convos.reduce((s,c)=>s+c.un,0);
+const curT=()=>threads.find(x=>x.id===state.thread);
+const curN=()=>news.find(x=>x.id===state.news);
+
+function renderNav(){
+  const U=unread();
+  const FB=feedbackList.length;
+  $("#nav").innerHTML=NAV.map(([id,label,d])=>`
+    <button class="navi ${state.view===id?'on':''}" data-v="${id}">
+      <svg class="ic" viewBox="0 0 24 24"><path d="${d}"/></svg>${label}
+      ${id==='messages'&&U?`<span class="badge">${U}</span>`:''}
+      ${id==='feedback'?`<span class="badge soft">${FB}</span>`:''}
+    </button>`).join('');
+  const MAIN=["home","forums","calendar","bounties","feedback"];
+  $("#mnav").innerHTML=NAV.filter(n=>MAIN.includes(n[0])).map(([id,label,d])=>`<button class="${state.view===id?'on':''}" data-v="${id}"><svg viewBox="0 0 24 24"><path d="${d}"/></svg><span>${label.replace('Expo ','')}</span>${id==='messages'&&U?`<i class="mb">${U}</i>`:''}</button>`).join('')+`<button class="${MAIN.includes(state.view)?'':'on'}" onclick="moreMenu()"><svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg><span>More</span></button>`;
+  document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>go(b.dataset.v));
+}
+function moreMenu(){
+  openModal(head("More Sections")+`<div class="stack">${NAV.filter(n=>!["home","forums","calendar","bounties","feedback"].includes(n[0])).map(([id,label,d])=>`<button class="item clk" style="display:flex;gap:12px;align-items:center;text-align:left;font-weight:600" onclick="go('${id}')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="${d}"/></svg>${label}</button>`).join('')}</div>`);
+}
+function go(v){
+  Object.assign(state,{view:v,filter:"All",sort:"Hot",thread:null,news:null,chat:null,reply:null,draft:"",searchQuery:""});
+  $("#searchInput").value="";closeModal();
+  renderNav();render();window.scrollTo(0,0);
+}
+function filterBar(){
+  const f=FILTERS[state.view]; if(!f)return"";
+  const chips=f.opts.map(o=>`<button class="chip ${state.filter===o?'on':''}" data-f="${o}">${o}</button>`).join('');
+  const sort=state.view==='forums'?`<div class="sortbar">${["Hot","New","Top"].map(s=>`<button class="${state.sort===s?'on':''}" data-s="${s}">${s}</button>`).join('')}</div>`:'';
+  return `<div class="filters"><span class="flabel">${f.label}</span>${chips}${sort}</div>`;
+}
+function match(item){
+  const q=state.searchQuery.toLowerCase();
+  if(q&&![item.title,item.n,item.desc,item.s,item.role,item.co,item.who,item.loc].join(" ").toLowerCase().includes(q))return false;
+  const f=state.filter;
+  if(f==="All")return true;
+  if(f==="My Faculty")return item.fac==="Business";
+  return item.mk===f||item.org===f||item.cat===f||
+    (item.tag&&item.tag[1]&&item.tag[1].includes(f))||(item.tg&&item.tg.includes(f))||
+    (f==="Web Dev"&&/web/i.test(item.s))||(f==="Social Media"&&/social/i.test(item.s))||
+    (f==="Tutoring"&&/tutor/i.test(item.s||""))||(f==="Design"&&/poster|logo|design/i.test(item.s||""))||
+    (f==="General"&&!item.fac&&!item.org&&!item.mk);
+}
+
+/* ---------- Cards ---------- */
+function threadCard(t){
+  const tags=[t.fac?tag('fac',t.fac):'',t.mk?tag('mk',t.mk):'',t.org?tag('org','#'+t.org):''].filter(Boolean).join('');
+  return `<div class="item clk" data-t="${t.id}">
+    <div class="tagrow">${tags||tag('','General')}</div>
+    <div class="ititle">${t.title}</div>
+    <div class="imeta">
+      <span class="mi"><svg viewBox="0 0 24 24"><path d="M12 4l8 8-8 8-8-8z"/></svg><b>${t.up+t.vote}</b></span>
+      <span class="mi"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>${t.cm} comments</span>
+      <span class="mi">${t.who}</span><span class="mi">${t.time==="now"?"just now":t.time+" ago"}</span>
+    </div></div>`;
+}
+function newsCard(n){
+  return `<div class="item clk" data-n="${n.id}">
+    <div class="tagrow">${tag(n.tag[0]||'',n.tag[1])}${dot}<span class="tag dot">${n.rd} read</span>${n.saved?'<span class="tag dot">🔖</span>':''}</div>
+    <div class="ititle">${n.title}</div><div class="idesc">${n.desc}</div>
+    <div class="imeta"><span class="mi"><b>${n.src}</b></span><span class="mi">${n.time} ago</span></div></div>`;
+}
+function bountyCard(b){
+  const t=b.mk?tag('mk',b.mk):(b.org?tag('org','#'+b.org):'');
+  const mine=b.who===getMeTag() || b.who==="Kevin · IBM";
+  const btn=mine?`<button class="action-btn ghost" onclick="viewOffers(${b.id})">${b.done?'Assigned ✓':'View offers ('+b.off+')'}</button>`
+    :b.sent?`<button class="action-btn ghost" disabled>Offer sent ✓</button>`
+    :`<button class="action-btn" onclick="offer(${b.id})">Make an offer</button>`;
+  return `<div class="item"><div class="bounty">
+    <div class="bmain"><div class="tagrow">${tag('',b.cat)}${t}</div>
+      <div class="ititle">${b.title}</div><div class="idesc">${b.desc}</div>
+      <div class="imeta"><span class="mi">${b.who}</span><span class="mi">${b.off} offers so far</span></div></div>
+    <div class="bside"><div class="price">${b.price}</div><div class="due">${b.due}</div>${btn}</div>
+  </div></div>`;
+}
+function svcCard(s){
+  const btns=s.mine?`<div class="btnrow"><button class="action-btn ghost" onclick="removeSvc(${s.id})">Remove listing</button></div>`
+    :`<div class="btnrow"><button class="action-btn ghost" onclick="msgTo('s',${s.id})">Message</button><button class="action-btn" onclick="hire(${s.id})">Hire</button></div>`;
+  return `<div class="item svc">
+    <div class="shead"><div class="sav" style="background:${s.ac}">${s.ini}</div>
+      <div><div class="sn">${s.n}</div><div class="sf">${s.f}</div></div></div>
+    <div class="sskill">${s.s}</div>
+    <div class="srow"><div class="sprice">${s.p}</div><div class="star">★ ${s.r} · ${s.jobs}</div></div>${btns}</div>`;
+}
+function alumniCard(a){
+  const btn=a.conn?`<button class="action-btn" style="margin-top:auto" onclick="msgTo('a',${a.id})">Message</button>`
+    :a.req?`<button class="action-btn ghost" style="margin-top:auto" disabled>Requested ✓</button>`
+    :`<button class="action-btn" style="margin-top:auto" onclick="connect(${a.id})">Connect</button>`;
+  return `<div class="item svc">
+    <div class="shead"><div class="sav" style="background:${a.ac}">${a.ini}</div>
+      <div><div class="sn">${a.n}</div><div class="sf">${a.f}</div></div></div>
+    <div style="font-size:13px;font-weight:600;margin:6px 0;">${a.role} <span style="color:var(--faint);font-weight:500;">@ ${a.co}</span></div>
+    <div class="sskill">${a.s}</div>
+    <div class="tagrow" style="margin-top:10px">${a.tg.map(t=>tag('',t)).join('')}</div>${btn}</div>`;
+}
+
+/* ---------- Polished Calendar View ---------- */
+const CAT_COL={"Academic":"var(--v)","UKM & Orgs":"var(--r)","Deadlines":"var(--c)","Bounties":"var(--t)"};
+const CAT_TAG={"Academic":"fac","UKM & Orgs":"org","Deadlines":"dl","Bounties":"mk"};
+const MONTHS=["January","February","March","April","May","June","July","August","September","October","November","December"];
+
+function calendarView(){
+  const y=state.calYear, m=state.calMonth;
+  const firstDow = new Date(y, m, 1).getDay(); // 0=Sun
+  const daysInMonth = new Date(y, m+1, 0).getDate();
+  const filteredEvs = calEvents.filter(match);
+
+  let cells="";
+  for(let i=0;i<firstDow;i++) cells+=`<div class="cal-day muted"></div>`;
+  for(let d=1;d<=daysInMonth;d++){
+    const dayEvs = filteredEvs.filter(e=>e.day===d);
+    const isToday = (d===20 && m===9 && y===2026);
+    const isSel = (d===state.calDay);
+    const dots = dayEvs.slice(0,3).map(e=>`<span class="cal-dot" style="background:${CAT_COL[e.cat]||'var(--v)'}"></span>`).join('');
+    cells+=`
+      <div class="cal-day ${isToday?'today':''} ${isSel?'sel':''}" onclick="selectCalDay(${d})">
+        <span>${d}</span>
+        <div class="cal-dots">${dots}</div>
+      </div>`;
+  }
+
+  const dayList = filteredEvs.filter(e=>e.day===state.calDay);
+  const upcomingList = filteredEvs.slice().sort((a,b)=>a.day-b.day);
+
+  return `
+    ${filterBar()}
+    <div class="cal-layout">
+      <div class="cal-card">
+        <div class="cal-head">
+          <div class="cal-title">${MONTHS[m]} ${y}</div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <button class="chip" style="padding:4px 10px;font-size:11.5px" onclick="selectCalDay(20)">Today (Oct 20)</button>
+            <button class="chip on" style="padding:4px 11px;font-size:11.5px" onclick="openAddEventModal()">+ Add Event</button>
+          </div>
+        </div>
+        <div class="cal-dow"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
+        <div class="cal-grid">${cells}</div>
+        <div class="cal-legend">
+          <span><i class="cal-dot" style="background:var(--v)"></i> Academic</span>
+          <span><i class="cal-dot" style="background:var(--r)"></i> UKM & Orgs</span>
+          <span><i class="cal-dot" style="background:var(--c)"></i> Deadlines</span>
+          <span><i class="cal-dot" style="background:var(--t)"></i> Bounties</span>
+        </div>
+      </div>
+
+      <div>
+        <div class="sect" style="margin-top:0">
+          <h3>📅 EVENTS ON OCT ${state.calDay}</h3>
+          <div class="ln"></div>
+        </div>
+        <div class="stack">
+          ${dayList.length ? dayList.map(evCard).join('') : `
+            <div class="item" style="text-align:center;padding:24px">
+              <div class="idesc">No scheduled events on October ${state.calDay}.</div>
+              <button class="chip" style="margin-top:10px" onclick="openAddEventModal(${state.calDay})">+ Schedule something for Oct ${state.calDay}</button>
+            </div>
+          `}
+        </div>
+
+        <div class="sect">
+          <h3>📌 ALL UPCOMING THIS MONTH</h3>
+          <div class="ln"></div>
+        </div>
+        <div class="stack">
+          ${upcomingList.map(evCard).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function evCard(e){
+  return `
+    <div class="item" style="padding:14px 16px">
+      <div class="tagrow">
+        ${tag(CAT_TAG[e.cat]||'', e.cat)}
+        <span class="tag">Oct ${e.day}</span>
+        <span class="tag dot">${esc(e.time)}</span>
+      </div>
+      <div class="ititle" style="font-size:15px">${esc(e.title)}</div>
+      <div class="idesc" style="font-size:13px">${esc(e.desc)}</div>
+      <div class="imeta" style="margin-top:8px">
+        <span class="mi">📍 <b>${esc(e.loc)}</b></span>
+        <button class="chip" style="margin-left:auto;padding:3px 10px;font-size:11px" onclick="rsvpEvent(${e.id})">${e.rsvp?'✓ Going':'+ Remind Me'}</button>
+      </div>
+    </div>
+  `;
+}
+
+function selectCalDay(d){
+  state.calDay = d;
+  render();
+}
+
+function rsvpEvent(id){
+  const ev = calEvents.find(x=>x.id===id);
+  if(!ev) return;
+  ev.rsvp = !ev.rsvp;
+  localStorage.setItem('binnect_cal', JSON.stringify(calEvents));
+  toast(ev.rsvp ? `Added "${ev.title}" to your reminders` : "Reminder removed");
+  render();
+}
+
+function openAddEventModal(defaultDay){
+  const d = defaultDay || state.calDay || 20;
+  openModal(
+    head("Add Campus Event") +
+    L("Event Title", I("ev_title","e.g. Study Group: Business Economics")) +
+    `<div class="two">
+      ${L("Category", S("ev_cat",["Academic","UKM & Orgs","Deadlines","Bounties"]))}
+      ${L("Day in October (1–31)", I("ev_day","20", d))}
+    </div>` +
+    `<div class="two">
+      ${L("Time", I("ev_time","15:00 – 17:00"))}
+      ${L("Location / Room", I("ev_loc","Anggrek Library"))}
+    </div>` +
+    L("Short Description", T("ev_desc","Who should join and what to bring…")) +
+    `<button class="action-btn primary" onclick="saveNewEvent()">Save to Calendar</button>`
+  );
+}
+
+function saveNewEvent(){
+  const title = g("ev_title");
+  if(!title) return toast("Please enter an event title");
+  const day = Math.min(31, Math.max(1, parseInt(g("ev_day")) || state.calDay));
+  const newEv = {
+    id: ++uid,
+    day,
+    title,
+    cat: g("ev_cat") || "Academic",
+    time: g("ev_time") || "All Day",
+    loc: g("ev_loc") || "BINUS Campus",
+    desc: g("ev_desc") || "Added via Binnect Campus Calendar.",
+    rsvp: true
+  };
+  calEvents.push(newEv);
+  localStorage.setItem('binnect_cal', JSON.stringify(calEvents));
+  state.calDay = day;
+  closeModal();
+  render();
+  toast(`Event scheduled for October ${day}!`);
+}
+
+/* ---------- Expo Feedback & Admin Inspector View ---------- */
+function feedbackView(){
+  const total = feedbackList.length;
+  const avg = total ? (feedbackList.reduce((s,x)=>s+x.rating,0)/total).toFixed(1) : "5.0";
+  const fiveStars = feedbackList.filter(x=>x.rating===5).length;
+
+  const modeTabs = `
+    <div class="filters" style="justify-content:space-between">
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="chip ${state.fbView==='form'?'on':''}" onclick="state.fbView='form';render()">✍️ Give Feedback (Visitor View)</button>
+        <button class="chip ${state.fbView==='admin'?'on':''}" onclick="state.fbView='admin';render()">📊 View Submissions (Booth Admin · ${total})</button>
+      </div>
+      ${state.fbView==='admin' ? `<button class="chip" onclick="exportFeedbackCSV()">⬇ Export CSV</button>` : ''}
+    </div>
+  `;
+
+  if(state.fbView === "form"){
+    const starsHtml = [1,2,3,4,5].map(n=>`
+      <button type="button" class="fb-star ${n<=state.fbStars?'on':''}" onclick="state.fbStars=${n};render()">★</button>
+    `).join('');
+
+    return `
+      ${modeTabs}
+      <div class="cal-layout">
+        <div class="item" style="padding:22px">
+          <div class="tagrow">${tag('fac','Expo Visitor Feedback')}</div>
+          <div class="ititle" style="font-size:19px">How is your experience with Binnect?</div>
+          <div class="idesc">Testing our prototype at the booth? Drop a quick rating or feature suggestion below — it goes straight to our live team dashboard!</div>
+
+          <div style="margin-top:16px">
+            <div class="fl" style="margin-bottom:4px">Overall Rating (${state.fbStars}/5 Stars)</div>
+            <div class="fb-stars">${starsHtml}</div>
+          </div>
+
+          <div class="two">
+            <label class="fl">Your Name
+              <input id="fb_name" placeholder="Name or Initials" value="${esc(currentUser?currentUser.name:'')}">
+            </label>
+            <label class="fl">Your Role
+              <select id="fb_role">
+                <option>BINUS Student</option>
+                <option>Expo Judge / Lecturer</option>
+                <option>UKM / Org Committee</option>
+                <option>Alumni / Industry Guest</option>
+              </select>
+            </label>
+          </div>
+
+          <label class="fl">What stood out the most?
+            <select id="fb_cat">
+              <option>UI / Design</option>
+              <option>Core Concept</option>
+              <option>Bounties & Services</option>
+              <option>Campus Calendar</option>
+              <option>Feature Idea / Bug</option>
+            </select>
+          </label>
+
+          <label class="fl">Your Feedback or Feature Idea
+            <textarea id="fb_msg" placeholder="Tell us what you liked, or what we should build next for BINUS…"></textarea>
+          </label>
+
+          <button class="action-btn primary" onclick="submitFeedback()">Submit Feedback to Team →</button>
+        </div>
+
+        <div>
+          <div class="sect" style="margin-top:0"><h3>💬 RECENT BOOTH FEEDBACK</h3><div class="ln"></div><a onclick="state.fbView='admin';render()">See all (${total}) →</a></div>
+          <div class="stack">
+            ${feedbackList.slice(0,3).map(fbCard).join('')}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  // Admin Inspector View
+  const cats = ["All","UI / Design","Core Concept","Bounties & Services","Campus Calendar","Feature Idea / Bug"];
+  const list = feedbackList.filter(x => state.fbFilter==="All" || x.cat===state.fbFilter);
+
+  return `
+    ${modeTabs}
+    <div class="fb-stats">
+      <div class="fb-stat-card">
+        <div class="fb-stat-val">${total}</div>
+        <div class="fb-stat-lbl">Total Booth Responses</div>
+      </div>
+      <div class="fb-stat-card">
+        <div class="fb-stat-val" style="color:var(--a)">${avg} ★</div>
+        <div class="fb-stat-lbl">Average Prototype Rating</div>
+      </div>
+      <div class="fb-stat-card">
+        <div class="fb-stat-val" style="color:var(--t)">${total ? Math.round((fiveStars/total)*100) : 100}%</div>
+        <div class="fb-stat-lbl">5-Star Approval Rate</div>
+      </div>
+    </div>
+
+    <div class="filters">
+      <span class="flabel">Filter Category</span>
+      ${cats.map(c=>`<button class="chip ${state.fbFilter===c?'on':''}" onclick="state.fbFilter='${c}';render()">${c}</button>`).join('')}
+    </div>
+
+    <div class="stack">
+      ${list.length ? list.map(fbCardAdmin).join('') : `<div class="item" style="text-align:center;color:var(--faint)">No feedback entries in this category yet.</div>`}
+    </div>
+  `;
+}
+
+function fbCard(f){
+  return `
+    <div class="item">
+      <div class="tagrow">
+        <span class="star">${"★".repeat(f.rating)}${"☆".repeat(5-f.rating)}</span>
+        ${tag('fac', f.cat)}
+        <span class="tag dot" style="margin-left:auto">${esc(f.time)}</span>
+      </div>
+      <div class="idesc" style="color:var(--ink);font-size:14px">"${esc(f.msg)}"</div>
+      <div class="imeta" style="margin-top:8px">
+        <span class="mi"><b>${esc(f.name)}</b> · ${esc(f.role)}</span>
+      </div>
+    </div>
+  `;
+}
+
+function fbCardAdmin(f){
+  return `
+    <div class="item">
+      <div class="tagrow">
+        <span class="star">${"★".repeat(f.rating)}${"☆".repeat(5-f.rating)}</span>
+        ${tag('fac', f.cat)}
+        <span class="tag">${esc(f.role)}</span>
+        <span class="tag dot" style="margin-left:auto">${esc(f.time)}</span>
+      </div>
+      <div class="ititle" style="font-size:15px">${esc(f.name)}</div>
+      <div class="idesc" style="color:var(--ink);margin-top:4px">${esc(f.msg)}</div>
+      <div class="imeta" style="margin-top:10px">
+        <button class="chip" style="padding:3px 10px;font-size:11px" onclick="deleteFeedback(${f.id})">Delete Entry</button>
+      </div>
+    </div>
+  `;
+}
+
+function submitFeedback(){
+  const msg = g("fb_msg");
+  if(!msg) return toast("Please write a short comment first!");
+  const name = g("fb_name") || (currentUser ? currentUser.name : "Anonymous Visitor");
+  const entry = {
+    id: ++uid,
+    name,
+    role: g("fb_role") || "BINUS Student",
+    rating: state.fbStars || 5,
+    cat: g("fb_cat") || "UI / Design",
+    msg,
+    time: "Just now"
+  };
+  feedbackList.unshift(entry);
+  localStorage.setItem('binnect_feedback', JSON.stringify(feedbackList));
+  karma(10);
+  state.fbView = "admin"; // Jump to admin dashboard so they see their card live!
+  renderNav();
+  render();
+  toast("Thank you! Feedback recorded (+10 Karma ⚡)");
+}
+
+function deleteFeedback(id){
+  feedbackList = feedbackList.filter(x=>x.id!==id);
+  localStorage.setItem('binnect_feedback', JSON.stringify(feedbackList));
+  renderNav();
+  render();
+  toast("Feedback entry removed");
+}
+
+function exportFeedbackCSV(){
+  const rows = [["Name","Role","Rating","Category","Feedback","Time"], ...feedbackList.map(f=>[f.name,f.role,f.rating,f.cat,f.msg.replace(/"/g,'""'),f.time])];
+  const csv = rows.map(r=>r.map(v=>`"${v}"`).join(",")).join("\n");
+  const blob = new Blob([csv], {type:"text/csv"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "binnect-expo-feedback.csv";
+  a.click();
+  toast("Downloaded binnect-expo-feedback.csv");
+}
+
+/* ---------- Main View Router ---------- */
+const empty=()=>`<div class="item" style="text-align:center;color:var(--faint)">No results match your current filters or search.</div>`;
+function render(){
+  const [ti,su]=TITLES[state.view];$("#htitle").textContent=ti;$("#hsub").textContent=su;
+  const v=$("#view");
+  if(state.thread)return renderThread();
+  if(state.news)return renderNews();
+  if(state.view==="home"){
+    const tl=threads.filter(match),bl=bounties.filter(match),nl=news.filter(match);
+    v.innerHTML=`
+      ${state.searchQuery?`<div style="margin-bottom:20px;font-size:14px;color:var(--soft);">Showing search results for "<b>${esc(state.searchQuery)}</b>"</div>`:''}
+      <div class="sect"><h3>🔥 TRENDING THREADS</h3><div class="ln"></div><a data-v="forums">All forums →</a></div>
+      <div class="stack">${tl.slice(0,3).map(threadCard).join('')||empty()}</div>
+      <div class="sect"><h3>💸 OPEN BOUNTIES NEAR YOU</h3><div class="ln"></div><a data-v="bounties">All bounties →</a></div>
+      <div class="stack">${bl.slice(0,2).map(bountyCard).join('')||empty()}</div>
+      <div class="sect"><h3>📰 LATEST ON CAMPUS</h3><div class="ln"></div><a data-v="news">All news →</a></div>
+      <div class="stack">${nl.slice(0,2).map(newsCard).join('')||empty()}</div>`;
+  }
+  else if(state.view==="forums"){
+    let l=threads.filter(match);
+    if(state.sort==="Top")l.sort((a,b)=>(b.up+b.vote)-(a.up+a.vote));
+    if(state.sort==="New")l.sort((a,b)=>mins(a.time)-mins(b.time));
+    if(state.sort==="Hot")l.sort((a,b)=>b.hot-a.hot);
+    v.innerHTML=filterBar()+`<div class="stack">${l.map(threadCard).join('')||empty()}</div>`;
+  }
+  else if(state.view==="calendar")v.innerHTML=calendarView();
+  else if(state.view==="news")v.innerHTML=filterBar()+`<div class="stack">${news.filter(match).map(newsCard).join('')||empty()}</div>`;
+  else if(state.view==="bounties")v.innerHTML=filterBar()+`<div class="stack">${bounties.filter(match).map(bountyCard).join('')||empty()}</div>`;
+  else if(state.view==="services")v.innerHTML=filterBar()+`<div class="sgrid">${services.filter(match).map(svcCard).join('')||empty()}</div>`;
+  else if(state.view==="alumni")v.innerHTML=filterBar()+`<div class="sgrid">${alumniNet.filter(match).map(alumniCard).join('')||empty()}</div>`;
+  else if(state.view==="feedback")v.innerHTML=feedbackView();
+  else if(state.view==="messages"){v.innerHTML=state.chat!=null?chatView():msgView();if(state.chat!=null)wireChat();}
+  else if(state.view==="profile")v.innerHTML=profileView();
+  wire();
+}
+
+/* Thread */
+function renderThread(){
+  const t=curT();
+  $("#htitle").textContent="Thread";$("#hsub").textContent=(t.org?'#'+t.org:t.mk||t.fac||"General");
+  const tags=[t.fac?tag('fac',t.fac):'',t.mk?tag('mk',t.mk):'',t.org?tag('org','#'+t.org):''].filter(Boolean).join('')||tag('','General');
+  const cm=t.cmts.map((c,k)=>{const n=c.l+(c.lk?1:0),p=peer(c);return `<div class="cmt ${c.rp?'reply':''}">
+    <div class="cav ${p&&p.fr&&p.fr!=="none"?"fr-"+p.fr:""}" style="background:${c.col}">${c.i}</div>
+    <div style="min-width:0"><div class="cn"><b class="nm ${p&&p.nm&&p.nm!=="none"?"nf-"+p.nm:""}">${esc(c.n)}</b>${p?tbd(p.tier):""}<span>${c.tm}</span></div>${p?gBub(p.bub,c.x,c.fresh):`<div class="ct">${esc(c.x)}</div>`}
+    <div class="vote" style="border:none;padding:6px 0;margin:4px 0 0"><button class="${c.lk?'act':''}" onclick="likeC(${k})">▲ ${n||''} upvote</button><button onclick="replyTo(${k})">reply</button></div></div></div>`}).join('');
+  const rep=state.reply!=null&&t.cmts[state.reply];
+  $("#view").innerHTML=`<button class="back" id="back">← Back</button>
+    <div class="thread"><div class="tagrow">${tags}</div>
+      <div class="ttitle">${t.title}</div>
+      <div class="imeta"><span class="mi"><b>${t.who}</b></span><span class="mi">${t.time==="now"?"just now":t.time+" ago"}</span></div>
+      <div class="tbody">${t.body.map(p=>`<p>${p}</p>`).join('')}</div>
+      <div class="vote">
+        <button class="${t.vote>0?'act':''}" onclick="vote(1)">▲ Upvote · ${t.up+t.vote}</button>
+        <button class="${t.vote<0?'act':''}" onclick="vote(-1)">▼</button>
+        <button onclick="$('#cbox').focus()">💬 ${t.cm} comments</button>
+        <button onclick="share()">↗ Share</button>
+        <button class="${t.saved?'act':''}" onclick="saveT()">🔖 ${t.saved?'Saved':'Save'}</button>
+      </div>
+      <div class="cmts">${cm||'<div class="idesc">No comments yet — start the conversation.</div>'}</div>
+      <div class="cbar">${rep?`<div class="rto">Replying to ${esc(rep.n)} <a onclick="state.reply=null;renderThread()">cancel</a></div>`:''}
+        <textarea id="cbox" placeholder="Add a comment…" oninput="state.draft=this.value">${esc(state.draft)}</textarea>
+        <button class="chip" onclick="openStudio('Bubbles')">🎨 Bubble</button><button class="post" onclick="postC()">Comment</button></div>
+    </div>`;
+  $("#back").onclick=()=>{state.thread=null;state.reply=null;state.draft="";render();window.scrollTo(0,0);};
+}
+function vote(d){const t=curT();t.vote=t.vote===d?0:d;renderThread()}
+function saveT(){const t=curT();t.saved=!t.saved;toast(t.saved?"Thread saved to bookmarks":"Removed from bookmarks");renderThread()}
+function likeC(k){const c=curT().cmts[k];c.lk=!c.lk;renderThread()}
+function replyTo(k){state.reply=k;renderThread();$("#cbox").focus()}
+function postC(){
+  const t=curT(),x=state.draft.trim();if(!x)return toast("Write something first");
+  const c={i:currentUser?currentUser.ini:"KT",n:getMeTag(),tm:"now",x,col:currentUser?currentUser.col:"var(--t)",rp:state.reply!=null,l:0,lk:false,me:1,fresh:1};
+  if(state.reply!=null)t.cmts.splice(state.reply+1,0,c);else t.cmts.push(c);
+  t.cm++;state.draft="";state.reply=null;karma(1);renderThread();t.cmts.forEach(c=>c.fresh=0);toast("Comment posted");
+}
+
+/* News */
+function renderNews(){
+  const n=curN();$("#htitle").textContent="Article";$("#hsub").textContent=n.src;
+  $("#view").innerHTML=`<button class="back" id="back">← Back</button>
+    <div class="thread"><div class="tagrow">${tag(n.tag[0]||'',n.tag[1])}${dot}<span class="tag dot">${n.rd} read</span></div>
+    <div class="ttitle">${n.title}</div>
+    <div class="imeta"><span class="mi"><b>${n.src}</b></span><span class="mi">${n.time} ago</span></div>
+    <div class="tbody">${[n.desc,...n.more].map(p=>`<p>${p}</p>`).join('')}</div>
+    <div class="vote"><button class="${n.saved?'act':''}" onclick="saveN()">🔖 ${n.saved?'Saved':'Save'}</button><button onclick="share()">↗ Share</button><button onclick="discuss()">💬 Discuss in Forums</button></div></div>`;
+  $("#back").onclick=()=>{state.news=null;render();window.scrollTo(0,0);};
+}
+function saveN(){const n=curN();n.saved=!n.saved;toast(n.saved?"Article saved to bookmarks":"Removed from bookmarks");renderNews()}
+function discuss(){composer("Thread","Discussion: "+curN().title.replace(/&/g,"and"))}
+
+/* Composer */
+function composer(k,title){
+  state.ck=k||state.ck||"Thread";
+  const F={
+    "Thread":L("Title",I("c1","e.g. Best way to prepare for Business Law?",title))+L("Details",T("c2","Add context so people can help…"))+L("Space",S("c3",["General","Business Statistics","Financial Accounting","UKM Band BINUS"])),
+    "Bounty":L("What do you need?",I("c1","e.g. Need a tutor for Marketing Management"))+L("Details",T("c2","Scope, format, deadline…"))+`<div class="two">${L("Category",S("c3",["Tutoring","Design","Coding","Writing","Micro-task"]))}${L("Budget (Rp k)",I("c4","150"))}</div>`+L("Due",S("c5",["Due in 2 days","Due in 5 days","Due in 1 week"])),
+    "Service":L("Headline skill",I("c1","e.g. Excel dashboards & financial modelling"))+L("Description",T("c2","What you offer, turnaround, experience…"))+L("Starting price",I("c4","Rp 100k / hr")),
+    "News tip":L("Headline",I("c1","What's happening on campus?"))+L("Details",T("c2","Share what you know. Our editors will review it."))};
+  openModal(head("Create")+`<div class="ktabs">${Object.keys(F).map(x=>`<button class="chip ${x===state.ck?'on':''}" onclick="composer('${x}')">${x}</button>`).join('')}</div>${F[state.ck]}<div class="mf"><button class="action-btn primary" onclick="submitC()">${state.ck==="News tip"?"Send tip":"Publish"}</button></div>`);
+  setTimeout(()=>$("#c1").focus(),30);
+}
+function submitC(){
+  const k=state.ck,t=g("c1"),d=g("c2");
+  if(!t)return toast("Please add a title first");
+  if(k==="Thread"){
+    const sp=g("c3");
+    threads.unshift({id:++uid,title:esc(t),fac:null,mk:["Business Statistics","Financial Accounting"].includes(sp)?sp:null,org:sp==="UKM Band BINUS"?sp:null,body:[esc(d)||"(No additional details)"],up:1,cm:0,who:getMeTag(),time:"now",hot:100,vote:0,cmts:[]});
+    activity.unshift(`Started a thread · <b>${esc(t)}</b>`);karma(5);go("forums");toast("Thread published");
+  }else if(k==="Bounty"){
+    const p=g("c4")||"0";
+    bounties.unshift({id:++uid,title:esc(t),cat:g("c3"),mk:null,desc:esc(d)||"No extra details.",price:/^\d+$/.test(p)?`Rp ${p}k`:esc(p),due:g("c5"),who:getMeTag(),off:0});
+    activity.unshift(`Posted a bounty · <b>${esc(t)}</b> — 0 offers`);karma(5);go("bounties");toast("Bounty posted");
+  }else if(k==="Service"){
+    services.unshift({id:++uid,ini:currentUser?currentUser.ini:"KT",ac:currentUser?currentUser.col:"var(--t)",n:currentUser?currentUser.name:"Kevin Tanuwijaya",f:`${currentUser?currentUser.major:"International Business"} · ${currentUser?currentUser.year:"Yr 2"}`,s:esc(t+(d?" — "+d:"")),p:esc(g("c4")||"Negotiable"),r:"New",jobs:"0 jobs",mine:true});
+    activity.unshift(`Listed a service · <b>${esc(t)}</b>`);karma(5);go("services");toast("Service listed");
+  }else{
+    activity.unshift(`Submitted a news tip · <b>${esc(t)}</b>`);karma(2);closeModal();toast("Thanks! Tip sent to Binnect Editorial");
+  }
+}
+
+/* Bounties */
+function offer(id){
+  const b=bounties.find(x=>x.id===id);
+  openModal(head("Make an offer")+`<div class="idesc" style="margin:0 0 14px"><b>${b.title}</b><br>Budget ${b.price} · ${b.due}</div>`+L("Your price",I("o1","e.g. Rp 150k",b.price))+L("Message",T("o2","Why you're a good fit and when you can start…"))+`<div class="mf"><button class="action-btn primary" onclick="sendOffer(${id})">Send offer</button></div>`);
+}
+function sendOffer(id){
+  if(!g("o2"))return toast("Add a short message first");
+  const b=bounties.find(x=>x.id===id);b.off++;b.sent=true;
+  activity.unshift(`Made an offer · <b>${b.title}</b>`);karma(2);closeModal();toast("Offer sent");render();
+}
+function viewOffers(id){
+  const b=bounties.find(x=>x.id===id),n=Math.min(b.off,3);
+  openModal(head("Offers · "+b.off)+(b.done?`<div class="idesc">Assigned to <b>${b.done}</b></div>`
+    :n?POOL.slice(0,n).map((p,k)=>`<div class="item" style="margin-bottom:10px;display:flex;gap:10px;align-items:center"><div class="av" style="background:${p[2]}">${p[1]}</div><div style="flex:1;min-width:0"><div class="cn">${p[0]} · ${p[3]}</div><div class="idesc" style="margin:0">${p[4]}</div></div><button class="chip" onclick="accept(${id},${k})">Accept</button></div>`).join('')
+    :`<div class="idesc">No offers yet — check back soon.</div>`));
+}
+function accept(id,k){
+  const b=bounties.find(x=>x.id===id),p=POOL[k];b.done=p[0];closeModal();
+  activity.unshift(`Accepted <b>${p[0]}</b>'s offer · ${b.title}`);
+  startChat(p[0],p[1],p[2],"Hi! I've accepted your offer — let's coordinate details here.");toast("Offer accepted");
+}
+
+/* Services & Alumni */
+function removeSvc(id){services.splice(services.findIndex(x=>x.id===id),1);toast("Listing removed");render()}
+function msgTo(kind,id){const x=(kind==="a"?alumniNet:services).find(y=>y.id===id);startChat(x.n,x.ini,x.ac)}
+function hire(id){
+  const s=services.find(x=>x.id===id);
+  openModal(head("Hire "+s.n)+L("What do you need?",T("h1","Describe the task…"))+`<div class="two">${L("Budget",I("h2","Rp 200k"))}${L("Deadline",I("h3","e.g. Friday"))}</div><div class="mf"><button class="action-btn primary" onclick="sendHire(${id})">Send request</button></div>`);
+}
+function sendHire(id){
+  const s=services.find(x=>x.id===id),d=g("h1");if(!d)return toast("Describe the task first");
+  const b=g("h2"),dl=g("h3");hired++;
+  activity.unshift(`Sent a hire request to <b>${s.n}</b>`);closeModal();
+  startChat(s.n,s.ini,s.ac,`Hi! I'd like to hire you: ${d}${b?` · Budget ${b}`:""}${dl?` · Deadline ${dl}`:""}`);toast("Hire request sent");
+}
+function connect(id){
+  const a=alumniNet.find(x=>x.id===id);
+  openModal(head("Connect with "+a.n)+`<div class="idesc" style="margin:0 0 12px">${a.role} @ ${a.co}</div>`+L("Intro note",T("a1","Hi! I'm a BINUS student interested in…"))+`<div class="mf"><button class="action-btn primary" onclick="sendConn(${id})">Send request</button></div>`);
+}
+function sendConn(id){
+  const a=alumniNet.find(x=>x.id===id);if(!g("a1"))return toast("Add a short intro note");
+  a.req=true;closeModal();toast("Connection request sent to "+a.n);activity.unshift(`Asked to connect with <b>${a.n}</b>`);render();
+  setTimeout(()=>{a.conn=true;toast(a.n+" accepted your request 🎉");if(state.view==="alumni"&&!state.thread&&!state.news)render()},3500);
+}
+
+/* Messages */
+function msgView(){
+  return `<div class="stack">${convos.map((c,k)=>{const l=c.m[c.m.length-1]||[0,"Say hi 👋",""];
+    return `<div class="item clk" style="display:flex;gap:12px;align-items:center" onclick="openConv(${k})">
+    <div class="av" style="background:${c.col};width:40px;height:40px;flex:0 0 40px">${c.i}</div>
+    <div style="flex:1;min-width:0"><div class="cn" style="font-size:14px">${c.n}</div>
+    <div class="idesc" style="margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;${c.un?'color:var(--ink);font-weight:500':''}">${l[0]?'You: ':''}${esc(l[1])}</div></div>
+    <div style="font-size:11px;color:var(--faint)">${l[2]}</div>${c.un?`<span class="badge">${c.un}</span>`:''}</div>`}).join('')}</div>`;
+}
+function openConv(k){state.chat=k;convos[k].un=0;renderNav();render()}
+function chatView(){
+  const c=convos[state.chat];
+  return `<button class="back" id="back">← All messages</button>
+  <div class="chat"><div class="chead"><div class="av" style="background:${c.col}">${c.i}</div><div><div class="mn">${c.n}</div><div class="ms">${c.typing?'typing…':'Active recently'}</div></div></div>
+  <div class="cmsgs" id="cmsgs">${c.m.map(m=>`${m[0]&&isGold()?`<div class="bub ${gCls(perks.bub)}" style="${gSty(perks.bub)};align-self:flex-end">`:`<div class="bub ${m[0]?'me':''}">`}${esc(m[1])}<small>${m[2]}</small></div>`).join('')||'<div class="idesc" style="text-align:center">No messages yet. Say hi 👋</div>'}${c.typing?'<div class="bub">• • •</div>':''}</div>
+  <div class="cin"><input id="chatin" placeholder="Write a message…" autocomplete="off"><button class="post" id="send">Send</button></div></div>`;
+}
+function wireChat(){
+  $("#back").onclick=()=>{state.chat=null;render()};
+  const i=$("#chatin");i.onkeydown=e=>{if(e.key==="Enter")sendMsg()};$("#send").onclick=sendMsg;
+  const m=$("#cmsgs");m.scrollTop=m.scrollHeight;i.focus();
+}
+function refreshChat(){
+  if(state.view!=="messages"||state.chat==null)return;
+  const v=($("#chatin")||{}).value||"";$("#view").innerHTML=chatView();wireChat();$("#chatin").value=v;
+}
+function sendMsg(){
+  const c=convos[state.chat],i=$("#chatin"),t=i.value.trim();if(!t)return;
+  c.m.push([1,t,"now"]);i.value="";chatReply(c);refreshChat();
+}
+function chatReply(c){
+  c.typing=true;
+  setTimeout(()=>{c.typing=false;c.m.push([0,REPLIES[Math.floor(Math.random()*REPLIES.length)],"now"]);
+    if(convos[state.chat]===c&&state.view==="messages")refreshChat();else{c.un++;renderNav();toast("New message from "+c.n)}},1500);
+}
+function startChat(n,i,col,first){
+  let k=convos.findIndex(c=>c.n===n);
+  if(k<0){convos.unshift({n,i,col,un:0,m:[]});k=0}
+  const c=convos[k];go("messages");state.chat=convos.indexOf(c);c.un=0;
+  if(first){c.m.push([1,first,"now"]);chatReply(c)}
+  renderNav();render();
+}
+
+/* Profile */
+function profileView(){
+  const u = currentUser || {name:"Kevin Tanuwijaya",major:"International Business",year:"Yr 2",ini:"KT",col:"var(--t)"};
+  const tabs=["Activity","Saved"].map(x=>`<button class="chip ${state.ptab===x?'on':''}" data-pt="${x}">${x}</button>`).join('');
+  const sv=[...threads.filter(t=>t.saved).map(t=>`<div class="item clk" data-t="${t.id}"><div class="ititle">${t.title}</div><div class="imeta">Thread · ${t.up+t.vote} upvotes</div></div>`),
+    ...news.filter(n=>n.saved).map(n=>`<div class="item clk" data-n="${n.id}"><div class="ititle">${n.title}</div><div class="imeta">News · ${n.src}</div></div>`)];
+  const list=state.ptab==="Saved"?(sv.join('')||`<div class="item idesc" style="text-align:center">Nothing saved yet. Tap 🔖 on a thread or article.</div>`)
+    :activity.map(a=>`<div class="item"><div class="idesc">${a}</div></div>`).join('');
+  return `<div class="phead">
+    ${pBanner()}<div class="prow"><div class="pav ${frC()}" style="background:${u.col}">${u.ini}</div>
+      <div><div class="pn ${nfC()}">${esc(u.name)}</div><div class="verif">✓ Verified BINUSian</div>${pTitle()}
+        <div class="idesc" style="margin-top:4px">${esc(u.major)} · ${esc(u.year)}</div></div>
+      <div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap">
+        <button class="chip on" onclick="openStudio('Profile')">✦ Gold Studio</button>
+        <button class="chip" onclick="editProfile()">Edit profile</button>
+        <button class="chip" onclick="openAuthGate('signin')">Switch Account</button>
+      </div>
+    </div>
+    ${prof.bio?`<div class="idesc" style="margin-top:14px">${esc(prof.bio)}</div>`:''}${pStatus()}
+    <div class="pstats">
+      <div class="ps"><div class="pv">4.9★</div><div class="pk">Rating</div></div>
+      <div class="ps"><div class="pv">${hired}</div><div class="pk">Gigs hired</div></div>
+      <div class="ps"><div class="pv">${kr}</div><div class="pk">Karma ⚡</div></div>
+      <div class="ps" style="cursor:pointer" onclick="openStudio('Perks')"><div class="pv">${TN[perks.tier]}</div><div class="pk">Member tier</div></div>
+    </div>
+    <div class="skills">${prof.skills.map(s=>tag('',esc(s))).join('')}</div>
+  </div>
+  <div class="filters" style="margin-top:22px">${tabs}</div>
+  <div class="stack">${list}</div>`;
+}
+function editProfile(){
+  openModal(head("Edit profile")+L("Bio",T("p1","A line about you…"))+L("Skills (comma separated)",I("p2","Startup, Excel",prof.skills.join(", ")))+`<div class="mf"><button class="action-btn primary" onclick="saveProf()">Save</button></div>`);
+  $("#p1").value=prof.bio;
+}
+function saveProf(){
+  prof.bio=g("p1");prof.skills=g("p2").split(",").map(s=>s.trim()).filter(Boolean).slice(0,8);
+  closeModal();render();toast("Profile updated");
+}
+
+function wire(){
+  document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{state.filter=b.dataset.f;render();});
+  document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{state.sort=b.dataset.s;render();});
+  document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{state.thread=+b.dataset.t;render();window.scrollTo(0,0);});
+  document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{state.news=+b.dataset.n;render();window.scrollTo(0,0);});
+  document.querySelectorAll('[data-pt]').forEach(b=>b.onclick=()=>{state.ptab=b.dataset.pt;render();});
+  document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>go(b.dataset.v));
+}
+
+$("#searchInput").addEventListener('input',e=>{if(state.view==="messages"&&state.chat!=null)return;state.searchQuery=e.target.value;render();});
+$("#postbtn").onclick=()=>{
+  if(state.view==="calendar") return openAddEventModal();
+  if(state.view==="feedback") { state.fbView="form"; render(); return; }
+  composer({bounties:"Bounty",services:"Service",news:"News tip"}[state.view]);
+};
+$("#mback").onclick=e=>{if(e.target.id==="mback")closeModal()};
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal()});
+
+/* ---------- Gold Studio (Gold & Platinum perks) ---------- */
+const TN={free:"Free",gold:"Gold",plat:"Platinum"},TR={free:0,gold:1,plat:2};
+const PD={tier:"gold",skin:"default",bub:{shape:"round",fill:"violet",font:"sans",fx:"none",flair:"",anim:"pop"},prof:{banner:"b1",frame:"none",nameFx:"none",title:"",status:""}};
+let perks;try{perks=JSON.parse(localStorage.getItem('binnect_perks'))}catch(e){}
+perks=perks||JSON.parse(JSON.stringify(PD));
+const rank=()=>TR[perks.tier],isGold=()=>rank()>=1;
+const SKINS={default:["Binnect","#6C4DF6",0],noir:["Gold Noir","#B8860B",1],sakura:["Sakura","#D6457F",1],ocean:["Ocean","#0B7FB5",1],terminal:["Terminal","#1F9D55",1],aurora:["Aurora ✦","linear-gradient(120deg,#7C5CFF,#0FA592,#DB4E93)",2]};
+const BFILL={violet:{bg:"#6C4DF6",fg:"#fff",c:"#6C4DF6"},sunset:{bg:"linear-gradient(135deg,#F0574F,#E6890B)",fg:"#fff",c:"#F0574F"},ocean:{bg:"linear-gradient(135deg,#0FA592,#2B7BE4)",fg:"#fff",c:"#0FA592"},neon:{bg:"linear-gradient(135deg,#DB4E93,#6C4DF6)",fg:"#fff",c:"#DB4E93"},gold:{bg:"linear-gradient(135deg,#F6D365,#E0A21B)",fg:"#2A1D00",c:"#E0A21B"},holo:{bg:"#6C4DF6",fg:"#fff",c:"#7C5CFF",p:1}};
+const BFONT={sans:"var(--sans)",serif:"var(--serif)",mono:"ui-monospace,Menlo,monospace",hand:"'Segoe Script','Bradley Hand',cursive"};
+const BANN={b1:"linear-gradient(120deg,#6C4DF6,#DB4E93)",b2:"linear-gradient(120deg,#F0574F,#E6890B)",b3:"linear-gradient(120deg,#0FA592,#2B7BE4)",b4:"linear-gradient(120deg,#2A2410,#E0B341)",b5:"linear-gradient(120deg,#07120B,#2EE66B)",b6:"linear-gradient(120deg,#6C4DF6,#0FA592,#DB4E93,#E6890B)"};
+/* Demo members whose Gold/Platinum styling shows up in seeded threads */
+const NPC={Aisyah:{tier:"gold",nm:"gold",fr:"gold",bub:{shape:"tail",fill:"ocean",font:"serif",fx:"none",flair:"⭐"}},Daniel:{tier:"plat",nm:"aurora",fr:"rainbow",bub:{shape:"pill",fill:"holo",font:"sans",fx:"glow",flair:"🔥"}}};
+const nfC=()=>isGold()&&perks.prof.nameFx!=="none"?"nf-"+perks.prof.nameFx:"";
+const frC=()=>isGold()&&perks.prof.frame!=="none"?"fr-"+perks.prof.frame:"";
+const tbd=t=>`<em class="tb t-${t}">${t==="plat"?"✦ Platinum":"◆ Gold"}</em>`;
+const gCls=(b,fresh)=>`gb s-${b.shape} fx-${b.fx} a-${fresh?b.anim:"none"}${BFILL[b.fill].p?" holo":""}`;
+const gSty=b=>{const f=BFILL[b.fill];return `--bf:${f.bg};--bt:${f.fg};--bc:${f.c};font-family:${BFONT[b.font]}`};
+const gBub=(b,x,fresh)=>`<div class="${gCls(b,fresh)}" style="${gSty(b)}">${esc(x)}${b.flair?`<i class="fl">${b.flair}</i>`:""}</div>`;
+function peer(c){
+  if(c.me)return isGold()?{tier:perks.tier,bub:perks.bub,nm:perks.prof.nameFx,fr:perks.prof.frame}:null;
+  return NPC[(c.n||"").split(" ")[0]]||null;
+}
+const pBanner=()=>isGold()&&perks.prof.banner?`<div class="pbanner ${perks.prof.banner==="b6"?"holo":""}" style="${perks.prof.banner==="b6"?"":"background:"+BANN[perks.prof.banner]}"></div>`:"";
+const pTitle=()=>isGold()&&perks.prof.title?`<div class="ptitle">${esc(perks.prof.title)}</div>`:"";
+const pStatus=()=>isGold()&&perks.prof.status?`<div class="idesc" style="margin-top:8px">✦ ${esc(perks.prof.status)}</div>`:"";
+function fix(){const P=perks;if(rank()<2){if(P.skin==="aurora")P.skin="default";if(P.bub.fill==="holo")P.bub.fill="violet";if(P.prof.frame==="rainbow")P.prof.frame="gold";if(P.prof.nameFx==="aurora")P.prof.nameFx="gold";if(P.prof.banner==="b6")P.prof.banner="b1"}}
+function applyPerks(){
+  const s=isGold()&&perks.skin!=="default"?perks.skin:"",d=document.documentElement;
+  s?d.dataset.skin=s:delete d.dataset.skin;
+  try{localStorage.setItem('binnect_perks',JSON.stringify(perks))}catch(e){}
+  syncUserUI();
+}
+function setP(path,v,need=1){
+  if(path!=="tier"&&rank()<need)return toast("🔒 "+(need>1?"Platinum":"Gold")+" perk — upgrade to unlock");
+  const [a,b]=path.split(".");b?perks[a][b]=v:perks[a]=v;
+  if(path==="tier")fix();
+  applyPerks();gsDraw();render();
+}
+function ch(path,list,def=1){
+  const [a,b]=path.split("."),cur=b?perks[a][b]:perks[a];
+  return `<div class="gs-row">${list.map(([v,l,bg,n])=>{n=n??def;
+    return `<button class="chip ${cur===v?"on":""}" onclick="setP('${path}','${v}',${n})">${bg?`<i class="sw" style="background:${bg}"></i>`:""}${l}${rank()<n?" 🔒":""}</button>`}).join("")}</div>`;
+}
+const H=x=>`<div class="gs-h">${x}</div>`;
+function openStudio(t){state.gs=t||"Themes";openModal(head("✦ Gold Studio")+`<div id="gsb"></div>`);gsDraw()}
+function gsDraw(){
+  const t=state.gs,P=perks,B=P.bub,u=currentUser||{ini:"KT",col:"var(--t)",name:"Kevin T."};
+  const tier=[["free","Free"],["gold","◆ Gold"],["plat","✦ Platinum"]].map(([k,l])=>`<button class="chip ${P.tier===k?"on":""}" onclick="setP('tier','${k}',0)">${l}</button>`).join("");
+  const tabs=["Themes","Bubbles","Profile","Perks"].map(x=>`<button class="chip ${t===x?"on":""}" onclick="state.gs='${x}';gsDraw()">${x}</button>`).join("");
+  let h=H("Prototype switch · preview as")+`<div class="gs-row">${tier}</div>`+(rank()?"":`<div class="gs-up">🔒 Gold & Platinum members unlock themes, custom forum bubbles and profile flair.</div>`)+`<div class="gs-row">${tabs}</div>`;
+  if(t==="Themes")h+=H("Site theme")+ch("skin",Object.entries(SKINS).map(([k,v])=>[k,v[0],v[1],v[2]]))+`<div class="gs-note">Only changes how Binnect looks for you.</div>`;
+  else if(t==="Bubbles")h+=`<div class="gs-pv"><div class="bub">Is it too late to start the AOL tonight?</div>${gBub(B,"Never. Start tonight, thank yourself later 🔥",0)}</div><div class="gs-note">Shows on your forum comments and your DMs. Everyone sees it.</div>`
+    +H("Shape")+ch("bub.shape",[["round","Round"],["tail","Speech tail"],["sharp","Sharp"],["pill","Pill"]])
+    +H("Fill")+ch("bub.fill",[["violet","Violet","#6C4DF6"],["sunset","Sunset",BFILL.sunset.bg],["ocean","Ocean",BFILL.ocean.bg],["neon","Neon",BFILL.neon.bg],["gold","Gold",BFILL.gold.bg],["holo","Holo ✦",BANN.b6,2]])
+    +H("Font")+ch("bub.font",[["sans","Clean"],["serif","Serif"],["mono","Mono"],["hand","Handwritten"]])
+    +H("Outline")+ch("bub.fx",[["none","None"],["glow","Glow"],["dashed","Dashed"]])
+    +H("Corner flair")+ch("bub.flair",[["","None",null,0],["🔥","🔥"],["⭐","⭐"],["🎸","🎸"],["📈","📈"],["🎓","🎓"],["🦊","🦊"]])
+    +H("Entrance")+ch("bub.anim",[["pop","Pop"],["slide","Slide-in"],["none","None"]]);
+  else if(t==="Profile")h+=`<div class="gs-pv">${pBanner()}<div style="display:flex;align-items:center;gap:12px"><div class="av ${frC()}" style="background:${u.col};width:40px;height:40px;flex:0 0 40px">${u.ini}</div><div><b class="nm ${nfC()}">${esc(u.name)}</b>${isGold()?tbd(P.tier):""}${pTitle()}</div></div></div>`
+    +H("Banner")+ch("prof.banner",[["b1","Violet",BANN.b1],["b2","Sunset",BANN.b2],["b3","Ocean",BANN.b3],["b4","Noir",BANN.b4],["b5","Terminal",BANN.b5],["b6","Aurora ✦",BANN.b6,2]])
+    +H("Avatar frame")+ch("prof.frame",[["none","None",null,0],["gold","Gold ring"],["neon","Neon"],["rainbow","Rainbow ✦",null,2]])
+    +H("Name effect")+ch("prof.nameFx",[["none","None",null,0],["gold","Gold"],["neon","Neon"],["aurora","Aurora ✦",null,2]])
+    +`<label class="fl">Profile title<input maxlength="22" placeholder="e.g. Night-owl Trader" value="${esc(P.prof.title)}" onchange="setP('prof.title',this.value.slice(0,22),1)"></label><label class="fl">Status line<input maxlength="48" placeholder="e.g. Now playing: Hotel California (cover)" value="${esc(P.prof.status)}" onchange="setP('prof.status',this.value.slice(0,48),1)"></label>`;
+  else h+=H("◆ Gold")+`<ul class="gs-ls"><li>5 site themes, including Gold Noir and Terminal</li><li>Bubble Studio: shape, fill, font, outline, flair and entrance for forum comments and DMs</li><li>Profile banner, avatar frame, gradient name, title and status line</li><li>1.5× karma on everything you earn</li></ul>`
+    +H("✦ Platinum — everything in Gold, plus")+`<ul class="gs-ls"><li>Animated Aurora theme</li><li>Holo animated bubbles</li><li>Animated banner, rainbow avatar frame and Aurora name</li><li>2× karma</li></ul>`;
+  $("#gsb").innerHTML=h;
+}
+fix();applyPerks();
+
+initAuth();
+renderNav();
+render();
+</script>
+</body>
+</html>
